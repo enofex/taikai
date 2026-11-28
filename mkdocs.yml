@@ -1,43 +1,57 @@
 # Project information
 site_name: Taikai
-site_url: https://enofex.github.io/taikai
+site_url: https://enofex.github.io/taikai/
 site_author: Martin Hock
 site_description: >-
   Taikai is an extension of the popular ArchUnit library, offering a comprehensive suite of predefined rules tailored for various technologies.
 
 # Repository
-repo_name: taikai
+repo_name: enofex/taikai
 repo_url: https://github.com/enofex/taikai
+edit_uri: edit/main/docs/
 
 # Copyright
-copyright: Copyright &copy; 2025 Martin Hock / Enofex
+copyright: Copyright &copy; 2026 Martin Hock / Enofex
 
 # Configuration
 theme:
   name: material
+  custom_dir: docs-theme
+  logo: assets/images/taikai-logo-dark.png
+  favicon: assets/images/taikai-logo-dark.png
+  language: en
+  # Geist and Geist Mono are loaded as variable fonts by css/extra.css
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
   features:
     - announce.dismiss
     - content.action.edit
-    - content.action.view
     - content.code.annotate
     - content.code.copy
+    - content.tabs.link
     - content.tooltips
     - navigation.footer
-    - navigation.indexes
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
     - search.share
     - search.suggest
     - toc.follow
-  palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
-    - scheme: slate
-      primary: indigo
-      accent: indigo
-  font:
-    text: Roboto
-    code: Roboto Mono
-  logo: assets/images/taikai-logo-light.png
 
 # Plugins
 plugins:
@@ -46,13 +60,35 @@ plugins:
   - minify:
       minify_html: true
 
+# Hooks: the rule index of the homepage, built from the rule reference, and a
+# content hash on the URLs of our stylesheets and scripts against stale caches
+hooks:
+  - docs-theme/rule_index.py
+  - docs-theme/asset_versions.py
+
+# mkdocs serve does not watch the theme overrides on its own
+watch:
+  - docs-theme
+
+# Link validation
+validation:
+  anchors: warn
+
 # Customization
 extra:
+  taikai:
+    # Updated by the release workflow
+    version: 3.0.1
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/enofex/taikai
-    - icon: fontawesome/brands/docker
-      link: https://hub.docker.com/u/enofex
+      name: Taikai on GitHub
+
+extra_css:
+  - css/extra.css
+
+extra_javascript:
+  - javascripts/legacy-anchors.js
 
 # Extensions
 markdown_extensions:
@@ -72,8 +108,8 @@ markdown_extensions:
   - pymdownx.caret
   - pymdownx.details
   - pymdownx.emoji:
-      emoji_generator: !!python/name:materialx.emoji.to_svg
-      emoji_index: !!python/name:materialx.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
   - pymdownx.highlight:
       anchor_linenums: true
       line_spans: __span
@@ -82,8 +118,8 @@ markdown_extensions:
   - pymdownx.keys
   - pymdownx.magiclink:
       repo_url_shorthand: true
-      user: squidfunk
-      repo: mkdocs-material
+      user: enofex
+      repo: taikai
   - pymdownx.mark
   - pymdownx.smartsymbols
   - pymdownx.superfences:
@@ -100,9 +136,25 @@ markdown_extensions:
 # Page tree
 nav:
   - Home: index.md
-  - Documentation: documentation.md
-  - Kotlin: kotlin.md
-  - Contributing: contributing.md
-
-extra_css:
-  - css/extra.css
+  - Documentation:
+    - Getting started: documentation/index.md
+    - Core concepts: documentation/core-concepts.md
+    - Custom checks: documentation/custom-checks.md
+    - Custom exports: documentation/exports.md
+    - Kotlin/JVM: kotlin.md
+    - Starter configuration: documentation/starter-configuration.md
+    - Complete example: documentation/complete-example.md
+    - Migration guide: documentation/migration.md
+    - Contributing: contributing.md
+  - Rule reference:
+    - How to read: reference/index.md
+    - Java: reference/java.md
+    - Logging: reference/logging.md
+    - Test: reference/test.md
+    - Spring: reference/spring.md
+    - Quarkus: reference/quarkus.md
+    - JPA: reference/jpa.md
+    - Metrics: reference/metrics.md
+    - Predefined checks: reference/checks.md
+    - Predefined exports: reference/exports.md
+  - Releases: https://github.com/enofex/taikai/releases

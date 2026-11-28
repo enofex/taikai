@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{#-
+  Link previews on X, LinkedIn, Slack and others: Open Graph and Twitter Card
+  tags with the title and description of the page and a picture of the homepage
+  (docs/assets/images/social-card.png, 2400 x 1260).
+-#}
+{% block extrahead %}
+  {% set page_title = page.meta.title if page.meta and page.meta.title else page.title %}
+  {% if page.is_homepage %}
+    {% set social_title = config.site_name ~ ": " ~ page_title %}
+  {% else %}
+    {% set social_title = page_title ~ " - " ~ config.site_name %}
+  {% endif %}
+  {% set social_description = page.meta.description if page.meta and page.meta.description else config.site_description %}
+  {% set social_image = config.site_url ~ "assets/images/social-card.png" %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ social_title | striptags }}">
+  <meta property="og:description" content="{{ social_description | striptags | trim }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ social_image }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="The Taikai homepage: architecture tests for Java and Kotlin">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ social_title | striptags }}">
+  <meta name="twitter:description" content="{{ social_description | striptags | trim }}">
+  <meta name="twitter:image" content="{{ social_image }}">
+  <meta name="twitter:image:alt" content="The Taikai homepage: architecture tests for Java and Kotlin">
+{% endblock %}
+
+{% block announce %}
+  {% set version = config.extra.taikai.version %}
+  <a href="{{ config.repo_url }}/releases/tag/v{{ version }}">
+    Taikai {{ version }} is available. Read the release notes.
+  </a>
+{% endblock %}

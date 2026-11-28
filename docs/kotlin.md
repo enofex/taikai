@@ -94,7 +94,7 @@ configuration receivers. Nested Java configurers retain their existing callback 
 the `services` example shows. The DSL marker prevents accidental unqualified access to
 the outer builder inside these receiver blocks.
 
-`discoverChecks` runs the [project checks](documentation.md#514-custom-checks), with
+`discoverChecks` runs the [project checks](documentation/custom-checks.md), with
 `ChecksConfigurer` as the receiver:
 
 ```kotlin
@@ -103,7 +103,7 @@ discoverChecks {
 }
 ```
 
-`discoverExports` discovers the [exports](documentation.md#515-custom-exports), with
+`discoverExports` discovers the [exports](documentation/exports.md), with
 `ExportsConfigurer` as the receiver; `export()` on the built instance runs them:
 
 ```kotlin
@@ -118,7 +118,7 @@ taikai {
 Use `classes(MyType::class)` or `classes(importedJavaClasses)` instead of a namespace
 for explicit imports. `excludeClasses` takes patterns such as
 `"com.company.project.generated.."`, class literals such as `Generated::class` or
-[criteria](documentation.md#513-selecting-with-criteria). `addRule(...)`,
+[criteria](documentation/core-concepts.md#selecting-with-criteria). `addRule(...)`,
 `addRules(...)` and `failOnEmpty(false)` are also available. Namespace and explicit classes remain
 mutually exclusive. Kotlin blocks can be repeated, and `disable()` clears previously
 registered Kotlin rules on that builder. `toBuilder()` preserves existing rules and

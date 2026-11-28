@@ -1,0 +1,309 @@
+{% extends "main.html" %}
+{% set tk = config.extra.taikai %}
+{% block tabs %}
+  {{ super() }}
+  <div class="tk-home">
+
+    <section class="tk-hero">
+      <div class="tk-hero__grid-lines" aria-hidden="true"></div>
+      <div class="md-grid tk-hero__layout">
+        <div class="tk-hero__text">
+          <h1 class="tk-hero__title">Architecture tests for Java and Kotlin</h1>
+          <p class="tk-hero__lead">
+            Taikai builds on ArchUnit with ready-made rules for Java, Spring, Quarkus,
+            JPA, JUnit, logging and metrics. Your architecture becomes an ordinary
+            unit test that fails the build when a rule is broken.
+          </p>
+
+          <div class="tk-install" data-install-root>
+            <div class="tk-install__bar">
+              <div class="tk-switch" role="group" aria-label="Build tool">
+                <button type="button" data-install="maven" aria-pressed="true">Maven</button>
+                <button type="button" data-install="gradle" aria-pressed="false">Gradle</button>
+                <button type="button" data-install="kotlin" aria-pressed="false">Kotlin DSL</button>
+              </div>
+              <button type="button" class="tk-install__copy" data-install-copy>Copy</button>
+            </div>
+<pre class="tk-install__code" data-install-snippet="maven"><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.enofex&lt;/groupId&gt;
+  &lt;artifactId&gt;taikai&lt;/artifactId&gt;
+  &lt;version&gt;{{ tk.version }}&lt;/version&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+<pre class="tk-install__code" data-install-snippet="gradle" hidden><code>testImplementation 'com.enofex:taikai:{{ tk.version }}'</code></pre>
+<pre class="tk-install__code" data-install-snippet="kotlin" hidden><code>testImplementation("com.enofex:taikai:{{ tk.version }}")</code></pre>
+          </div>
+
+          <div class="tk-hero__actions">
+            <a class="tk-button tk-button--primary" href="{{ 'documentation/' | url }}">Get started</a>
+            <a class="tk-button" href="{{ 'reference/' | url }}">Browse the rules</a>
+          </div>
+          <p class="tk-hero__meta">
+            Version {{ tk.version }} on Maven Central. Requires Java 17 or later. MIT licensed.
+          </p>
+        </div>
+
+        <div class="tk-hero__demo">
+          <div class="tk-window" data-run>
+            <div class="tk-window__bar">
+              <span class="tk-window__file">ArchitectureTest.java</span>
+              <div class="tk-switch tk-switch--dark" role="group" aria-label="How broken rules are reported">
+                <button type="button" data-mode="check" aria-pressed="false" data-note="Stops at the first broken rule.">check()</button>
+                <button type="button" data-mode="checkAll" aria-pressed="true" data-note="Reports every violation in one go.">checkAll()</button>
+                <button type="button" data-mode="dynamicTests" aria-pressed="false" data-note="Turns each rule into a test of its own.">dynamicTests()</button>
+              </div>
+            </div>
+<pre class="tk-window__code" data-mode-panel="check" hidden><code><span class="a">@Test</span>
+<span class="k">void</span> architecture() {
+  <span class="t">Taikai</span>.builder()
+      .namespace(<span class="s">"com.company.project"</span>)
+      .java(java -&gt; java
+          .noUsageOfSystemOutOrErr()
+          .fieldsShouldNotBePublic())
+      .build()
+      .check();
+}</code></pre>
+<pre class="tk-window__code" data-mode-panel="checkAll"><code><span class="a">@Test</span>
+<span class="k">void</span> architecture() {
+  <span class="t">Taikai</span>.builder()
+      .namespace(<span class="s">"com.company.project"</span>)
+      .java(java -&gt; java
+          .noUsageOfSystemOutOrErr()
+          .fieldsShouldNotBePublic())
+      .build()
+      .checkAll();
+}</code></pre>
+<pre class="tk-window__code" data-mode-panel="dynamicTests" hidden><code><span class="a">@TestFactory</span>
+<span class="t">Stream</span>&lt;<span class="t">DynamicTest</span>&gt; architecture() {
+  <span class="k">return</span> <span class="t">Taikai</span>.builder()
+      .namespace(<span class="s">"com.company.project"</span>)
+      .java(java -&gt; java
+          .noUsageOfSystemOutOrErr()
+          .fieldsShouldNotBePublic())
+      .build()
+      .dynamicTests();
+}</code></pre>
+            <div class="tk-window__output" aria-live="polite">
+<pre data-mode-panel="check" hidden><code><span class="e">java.lang.AssertionError</span>: Architecture Violation [Priority: MEDIUM] -
+Rule 'Classes should not use System.out or System.err' was violated (1 times):
+Method com.company.project.OrderService.process() calls java.lang.System.out</code></pre>
+<pre data-mode-panel="checkAll"><code><span class="e">java.lang.AssertionError</span>: Found 2 Taikai violations for 2 rules!
+
+<span class="r">Rule: Classes should not use System.out or System.err</span>
+    Method com.company.project.OrderService.process() calls java.lang.System.out
+
+<span class="r">Rule: Fields should not be public unless they are static</span>
+    Field total in class com.company.project.Order is public</code></pre>
+<pre data-mode-panel="dynamicTests" hidden><code>architecture()
+├─ <span class="e">✘</span> Classes should not use System.out or System.err
+└─ <span class="e">✘</span> Fields should not be public unless they are static</code></pre>
+            </div>
+          </div>
+          <p class="tk-hero__note" data-mode-note>Reports every violation in one go.</p>
+        </div>
+      </div>
+    </section>
+
+    {% set index = config.extra.rule_index %}
+    <section class="tk-rules" aria-labelledby="tk-rules-title">
+      <div class="md-grid">
+        <div class="tk-head tk-head--split">
+          <div>
+            <h2 id="tk-rules-title">{{ index.total }} rules for your whole stack</h2>
+            <p>Each group is configured in its own block of the builder. Pick a group to see its rules.</p>
+          </div>
+          <a class="tk-button" href="{{ 'reference/' | url }}">Browse the reference</a>
+        </div>
+
+        <div class="tk-explorer" data-tabs>
+          <div class="tk-explorer__groups" role="tablist" aria-label="Rule groups">
+            {% for group in index.groups %}
+            <button type="button" role="tab" id="tk-group-{{ group.key }}" aria-controls="tk-rules-{{ group.key }}"
+                    aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>
+              {{ group.title }}<span>{{ group.count }}</span>
+            </button>
+            {% endfor %}
+          </div>
+
+          {% for group in index.groups %}
+          <div class="tk-explorer__panel" role="tabpanel" id="tk-rules-{{ group.key }}" aria-labelledby="tk-group-{{ group.key }}"{% if not loop.first %} hidden{% endif %}>
+            <div class="tk-explorer__intro">
+              <code>{{ group.configurer }}</code>
+              <h3>{{ group.count }} {{ group.title }} rules</h3>
+              <p>{{ group.description }}</p>
+              <a href="{{ group.url | url }}">Open the {{ group.title }} reference</a>
+            </div>
+            <div class="tk-explorer__sections">
+              {% for section in group.sections %}
+              <div class="tk-explorer__section">
+                {% if group.sections | length > 1 %}<h4>{{ section.title }}</h4>{% endif %}
+                <ul>
+                  {% for rule in section.rules %}<li><a href="{{ rule.url | url }}" title="{{ rule.name }}">{{ rule.display or rule.name }}</a></li>{% endfor %}
+                </ul>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <p class="tk-head__more">
+          Missing a rule? <a href="{{ 'documentation/core-concepts/' | url }}#adding-custom-archunit-rules">Add your own ArchUnit rules</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="tk-section" aria-labelledby="tk-features-title">
+      <div class="md-grid">
+        <div class="tk-head">
+          <h2 id="tk-features-title">More than a rule list</h2>
+          <p>Selections, profiles, project checks and exports are configured in the same builder.</p>
+        </div>
+
+        <div class="tk-features" data-tabs>
+          <div class="tk-features__list" role="tablist" aria-label="Features" aria-orientation="vertical">
+            <button type="button" role="tab" id="tk-tab-criteria" aria-controls="tk-panel-criteria" aria-selected="true">
+              <strong>Precise selections</strong>
+              <span>Select classes, fields and methods with criteria, and change the scope of any rule.</span>
+            </button>
+            <button type="button" role="tab" id="tk-tab-profiles" aria-controls="tk-panel-profiles" aria-selected="false" tabindex="-1">
+              <strong>Reusable profiles</strong>
+              <span>Share one set of rules across modules and repositories.</span>
+            </button>
+            <button type="button" role="tab" id="tk-tab-exclusions" aria-controls="tk-panel-exclusions" aria-selected="false" tabindex="-1">
+              <strong>Exclusions that stay current</strong>
+              <span>Stale exclusions are reported instead of silently ignored.</span>
+            </button>
+            <button type="button" role="tab" id="tk-tab-checks" aria-controls="tk-panel-checks" aria-selected="false" tabindex="-1">
+              <strong>Project checks</strong>
+              <span>Check files, wrappers and class file versions next to the rules.</span>
+            </button>
+            <button type="button" role="tab" id="tk-tab-metrics" aria-controls="tk-panel-metrics" aria-selected="false" tabindex="-1">
+              <strong>Architecture metrics</strong>
+              <span>Main sequence, dependencies, coupling and cohesion as Markdown with charts.</span>
+            </button>
+            <button type="button" role="tab" id="tk-tab-agents" aria-controls="tk-panel-agents" aria-selected="false" tabindex="-1">
+              <strong>Rules for coding agents</strong>
+              <span>Export the rules for coding agents, and the violations as SARIF.</span>
+            </button>
+          </div>
+
+          <div class="tk-features__panels">
+            <div class="tk-window" role="tabpanel" id="tk-panel-criteria" aria-labelledby="tk-tab-criteria" tabindex="0">
+<pre class="tk-window__code"><code>.java(java -&gt; java
+    .classesShouldBeRecords(<span class="t">ClassCriteria</span>.nameMatching(<span class="s">".*Dto"</span>)
+        .and(<span class="t">ClassCriteria</span>.inPackage(<span class="s">"..api.."</span>)))
+    .fieldsShouldHaveModifiers(<span class="t">FieldCriteria</span>.ofType(<span class="t">Logger</span>.<span class="k">class</span>),
+        <span class="t">List</span>.of(PRIVATE, STATIC, FINAL))
+    .fieldsShouldNotBePublic(
+        <span class="t">Configuration</span>.of(<span class="t">Namespace.Import</span>.WITH_TESTS)))</code></pre>
+              <a class="tk-window__link" href="{{ 'documentation/core-concepts/' | url }}#selecting-with-criteria">Read about criteria and per-rule configuration</a>
+            </div>
+
+            <div class="tk-window" role="tabpanel" id="tk-panel-profiles" aria-labelledby="tk-tab-profiles" tabindex="0" hidden>
+<pre class="tk-window__code"><code><span class="k">static final</span> <span class="t">Customizer</span>&lt;<span class="t">TestConfigurer</span>&gt; TEST_PROFILE = test -&gt; test
+    .junit(junit -&gt; junit
+        .methodsShouldBePackagePrivate()
+        .methodsShouldContainAssertionsOrVerifications()
+        .classesShouldNotBeAnnotatedWithDisabled());
+
+<span class="t">Taikai</span>.builder()
+    .namespace(<span class="s">"com.company.project"</span>)
+    .test(TEST_PROFILE)
+    .build()
+    .checkAll();</code></pre>
+              <a class="tk-window__link" href="{{ 'documentation/core-concepts/' | url }}#reusable-rule-profiles">Read about reusable rule profiles</a>
+            </div>
+
+            <div class="tk-window" role="tabpanel" id="tk-panel-exclusions" aria-labelledby="tk-tab-exclusions" tabindex="0" hidden>
+<pre class="tk-window__code"><code><span class="t">Taikai</span>.builder()
+    .namespace(<span class="s">"com.company.project"</span>)
+    .failOnEmpty(<span class="k">true</span>)
+    .excludeClasses(<span class="s">"com.company.project.foo.ClassToExclude"</span>)
+    .excludeClasses(<span class="t">ClassCriteria</span>.inPackage(<span class="s">"com.company.project.generated.."</span>))
+    .build()
+    .checkAll();</code></pre>
+<pre class="tk-window__output"><code>WARNING: Exclusion 'com.company.project.foo.ClassToExclude' matches no class, so it can be removed</code></pre>
+              <a class="tk-window__link" href="{{ 'documentation/core-concepts/' | url }}#excluding-classes-globally">Read about excluding classes</a>
+            </div>
+
+            <div class="tk-window" role="tabpanel" id="tk-panel-checks" aria-labelledby="tk-tab-checks" tabindex="0" hidden>
+<pre class="tk-window__code"><code><span class="t">Taikai</span>.builder()
+    .namespace(<span class="s">"com.company.project"</span>)
+    .discoverChecks(checks -&gt; checks
+        .configure(<span class="t">RequiredFilesCheck</span>.<span class="k">class</span>,
+            <span class="t">RequiredFilesCheck</span>.files(<span class="s">"README.md"</span>, <span class="s">"LICENSE"</span>, <span class="s">"SECURITY.md"</span>)))
+    .build()
+    .checkAll();</code></pre>
+<pre class="tk-window__output"><code>Check: Project should have the required files
+    /home/dev/project/LICENSE is empty
+    SECURITY.md is missing in /home/dev/project</code></pre>
+              <a class="tk-window__link" href="{{ 'reference/checks/' | url }}">Read about the predefined checks</a>
+            </div>
+
+            <div class="tk-window" role="tabpanel" id="tk-panel-metrics" aria-labelledby="tk-tab-metrics" tabindex="0" hidden>
+<pre class="tk-window__code"><code><span class="t">Taikai</span>.builder()
+    .namespace(<span class="s">"com.company.project"</span>)
+    .discoverExports(exports -&gt; exports
+        .configure(<span class="t">MetricsMarkdownExport</span>.<span class="k">class</span>,
+            <span class="t">MetricsMarkdownExport</span>.file(<span class="s">"docs/METRICS.md"</span>)
+                .withEntryPoints(<span class="t">EntryPoints</span>.springMvc())))
+    .build()
+    .export();</code></pre>
+              <figure class="tk-window__chart">
+                <img src="https://raw.githubusercontent.com/enofex/taikai/main/metrics/METRICS-main-sequence.svg"
+                     alt="Main sequence chart: the abstractness and instability of every package"
+                     width="644" height="670" loading="lazy">
+                <figcaption>
+                  The main sequence of Taikai's own packages, from its
+                  <a href="{{ config.repo_url }}/blob/main/METRICS.md">METRICS.md</a>.
+                </figcaption>
+              </figure>
+              <a class="tk-window__link" href="{{ 'reference/exports/' | url }}#MetricsMarkdownExport">Read about architecture metrics</a>
+            </div>
+
+            <div class="tk-window" role="tabpanel" id="tk-panel-agents" aria-labelledby="tk-tab-agents" tabindex="0" hidden>
+<pre class="tk-window__code"><code><span class="t">Taikai</span>.builder()
+    .namespace(<span class="s">"com.company.project"</span>)
+    .java(java -&gt; java
+        .noUsageOfSystemOutOrErr()
+        .fieldsShouldNotBePublic())
+    .discoverExports(exports -&gt; exports
+        .configure(<span class="t">AgentsMarkdownExport</span>.<span class="k">class</span>,
+            <span class="t">AgentsMarkdownExport</span>.file(<span class="s">"ARCHITECTURE.md"</span>)))
+    .build()
+    .export();</code></pre>
+<pre class="tk-window__output"><code># Architecture Rules
+
+The architecture test enforces these rules for `com.company.project`, so code that breaks one of them fails the build.
+
+- Classes should not use System.out or System.err
+- Fields should not be public unless they are static</code></pre>
+              <a class="tk-window__link" href="{{ 'reference/exports/' | url }}#AgentsMarkdownExport">Read about the predefined exports</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tk-end" aria-labelledby="tk-end-title">
+      <div class="md-grid">
+        <div class="tk-end__panel">
+          <div class="tk-end__grid-lines" aria-hidden="true"></div>
+          <h2 id="tk-end-title">Add your first architecture test</h2>
+          <p>
+            One test dependency and one test class. Start with the rules your team
+            already agrees on, and add more as the code base gets there.
+          </p>
+          <div class="tk-end__actions">
+            <a class="tk-button tk-button--primary" href="{{ 'documentation/' | url }}">Get started</a>
+            <a class="tk-button" href="{{ 'documentation/starter-configuration/' | url }}">Starter configuration</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <script src="{{ 'javascripts/home.js' | url }}?v={{ config.extra.asset_versions['javascripts/home.js'] }}" defer></script>
+{% endblock %}
+{% block content %}{% endblock %}

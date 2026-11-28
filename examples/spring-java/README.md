@@ -16,5 +16,5 @@ curl -X POST http://localhost:8080/tasks -H 'Content-Type: application/json' -d 
 curl http://localhost:8080/tasks
 ```
 
-See the [documentation](../../docs/documentation.md) for all rules and checks, and the
+See the [rule reference](../../docs/reference/index.md) for all rules and checks, and the
 [Spring Kotlin demo](../spring-kotlin) for the same application in Kotlin.

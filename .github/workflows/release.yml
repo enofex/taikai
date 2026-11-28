@@ -29,6 +29,9 @@ jobs:
       - name: Set release version
         run: ./mvnw --no-transfer-progress --batch-mode versions:set -DprocessAllModules=true -DgenerateBackupPoms=false -DnewVersion=${VERSION}
 
+      - name: Set documentation version
+        run: sed -i -E '/^  taikai:/,/version:/ s/^([[:space:]]+version:[[:space:]]*).*/\1'"${VERSION}"'/' mkdocs.yml
+
       - name: Commit & Push changes
         uses: actions-js/push@master
         with:

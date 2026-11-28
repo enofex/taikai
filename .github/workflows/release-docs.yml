@@ -3,7 +3,11 @@ on:
   push:
     paths:
       - 'docs/**'
+      - 'docs-theme/**'
       - 'mkdocs.yml'
+      - 'requirements-docs.txt'
+      - 'CONTRIBUTING.md'
+      - 'MIGRATION.md'
 permissions:
   contents: write
 jobs:
@@ -21,6 +25,5 @@ jobs:
           path: .cache
           restore-keys: |
             mkdocs-material-
-      - run: pip install mkdocs-material
-      - run: pip install mkdocs-minify-plugin
+      - run: pip install -r requirements-docs.txt
       - run: mkdocs gh-deploy --force
