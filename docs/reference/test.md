@@ -224,6 +224,7 @@ following counts:
 | Cucumber       | any method on `io.cucumber.java.en.Then` or `io.cucumber.java.en.Given`      |
 | Spring MockMvc | `org.springframework.test.web.servlet.ResultActions.andExpect` / `andExpectAll` |
 | Spring RestTestClient | `expect*` methods on `org.springframework.test.web.servlet.client.RestTestClient$ResponseSpec` |
+| Spring WebTestClient | `expect*` methods on `org.springframework.test.web.reactive.server.WebTestClient$ResponseSpec` |
 | ArchUnit       | `com.tngtech.archunit.lang.ArchRule.check`                                   |
 | Taikai         | `com.enofex.taikai.Taikai.check` / `checkAll`                                |
 
