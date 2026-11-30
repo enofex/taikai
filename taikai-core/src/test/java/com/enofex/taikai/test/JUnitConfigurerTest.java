@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.BDDMockito;
 import org.mockito.Mockito;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 class JUnitConfigurerTest {
@@ -199,7 +200,8 @@ class JUnitConfigurerTest {
         SubtypeAssertionTest.class,
         HelperMethodAssertionTest.class,
         MethodReferenceAssertionTest.class,
-        RestTestClientAssertionTest.class})
+        RestTestClientAssertionTest.class,
+        WebTestClientAssertionTest.class})
     void shouldApplyMethodsContainAssertionsOrVerificationsRule(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -215,7 +217,8 @@ class JUnitConfigurerTest {
     @ValueSource(classes = {
         InvalidAssertionTest.class,
         RecursiveHelperMethodWithoutAssertionTest.class,
-        RestTestClientWithoutAssertionTest.class})
+        RestTestClientWithoutAssertionTest.class,
+        WebTestClientWithoutAssertionTest.class})
     void shouldThrowWhenMethodDoesNotContainAssertionsOrVerifications(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -744,6 +747,49 @@ class JUnitConfigurerTest {
 
   static class RestTestClientWithoutAssertionTest {
     RestTestClient client;
+
+    @Test
+    void shouldNotContainAssertion() {
+      this.client.get().uri("/").exchange().returnResult(String.class);
+    }
+  }
+
+  static class WebTestClientAssertionTest {
+    WebTestClient client;
+
+    @Test
+    void shouldExpectStatus() {
+      this.client.get().uri("/").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    void shouldExpectHeader() {
+      this.client.get().uri("/").exchange().expectHeader().exists("X-Header");
+    }
+
+    @Test
+    void shouldExpectCookie() {
+      this.client.get().uri("/").exchange().expectCookie().exists("cookie");
+    }
+
+    @Test
+    void shouldExpectBody() {
+      this.client.get().uri("/").exchange().expectBody(String.class).isEqualTo("body");
+    }
+
+    @Test
+    void shouldExpectBodyList() {
+      this.client.get().uri("/").exchange().expectBodyList(String.class).hasSize(1);
+    }
+
+    @Test
+    void shouldExpectAll() {
+      this.client.get().uri("/").exchange().expectAll(spec -> spec.expectStatus().isOk());
+    }
+  }
+
+  static class WebTestClientWithoutAssertionTest {
+    WebTestClient client;
 
     @Test
     void shouldNotContainAssertion() {
