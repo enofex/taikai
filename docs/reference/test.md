@@ -223,6 +223,7 @@ following counts:
 | Mockito        | `org.mockito.Mockito.verify*`, `inOrder`, `capture`                          |
 | Cucumber       | any method on `io.cucumber.java.en.Then` or `io.cucumber.java.en.Given`      |
 | Spring MockMvc | `org.springframework.test.web.servlet.ResultActions.andExpect` / `andExpectAll` |
+| Spring RestTestClient | `expect*` methods on `org.springframework.test.web.servlet.client.RestTestClient$ResponseSpec` |
 | ArchUnit       | `com.tngtech.archunit.lang.ArchRule.check`                                   |
 | Taikai         | `com.enofex.taikai.Taikai.check` / `checkAll`                                |
 

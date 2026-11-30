@@ -64,6 +64,7 @@ final class ContainAssertionsOrVerifications {
             playwright(call) ||
             cucumber(call) ||
             springMockMvc(call) ||
+            springRestTestClient(call) ||
             archRule(call) ||
             taikai(call);
       }
@@ -104,6 +105,14 @@ final class ContainAssertionsOrVerifications {
         return
             declaredBy(call, "org.springframework.test.web.servlet.ResultActions")
                 && ("andExpect".equals(call.getName()) || "andExpectAll".equals(call.getName()));
+      }
+
+      private boolean springRestTestClient(JavaCodeUnitAccess<?> call) {
+        return
+            declaredBy(call, "org.springframework.test.web.servlet.client.RestTestClient$ResponseSpec")
+                && ("expectAll".equals(call.getName()) || "expectStatus".equals(call.getName())
+                    || "expectHeader".equals(call.getName()) || "expectCookie".equals(call.getName())
+                    || "expectBody".equals(call.getName()));
       }
 
       private boolean archRule(JavaCodeUnitAccess<?> call) {
