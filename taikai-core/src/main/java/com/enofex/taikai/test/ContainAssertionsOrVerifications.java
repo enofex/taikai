@@ -110,9 +110,7 @@ final class ContainAssertionsOrVerifications {
       private boolean springRestTestClient(JavaCodeUnitAccess<?> call) {
         return
             declaredBy(call, "org.springframework.test.web.servlet.client.RestTestClient$ResponseSpec")
-                && ("expectAll".equals(call.getName()) || "expectStatus".equals(call.getName())
-                    || "expectHeader".equals(call.getName()) || "expectCookie".equals(call.getName())
-                    || "expectBody".equals(call.getName()));
+                && call.getName().startsWith("expect");
       }
 
       private boolean archRule(JavaCodeUnitAccess<?> call) {

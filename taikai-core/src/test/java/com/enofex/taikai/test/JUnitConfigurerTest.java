@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.BDDMockito;
 import org.mockito.Mockito;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 class JUnitConfigurerTest {
 
@@ -197,7 +198,8 @@ class JUnitConfigurerTest {
         ArchRuleCheckTest.class,
         SubtypeAssertionTest.class,
         HelperMethodAssertionTest.class,
-        MethodReferenceAssertionTest.class})
+        MethodReferenceAssertionTest.class,
+        RestTestClientAssertionTest.class})
     void shouldApplyMethodsContainAssertionsOrVerificationsRule(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -212,7 +214,8 @@ class JUnitConfigurerTest {
     @ParameterizedTest(name = "{0}")
     @ValueSource(classes = {
         InvalidAssertionTest.class,
-        RecursiveHelperMethodWithoutAssertionTest.class})
+        RecursiveHelperMethodWithoutAssertionTest.class,
+        RestTestClientWithoutAssertionTest.class})
     void shouldThrowWhenMethodDoesNotContainAssertionsOrVerifications(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -708,6 +711,44 @@ class JUnitConfigurerTest {
   }
 
   static class CustomAssertions extends Assertions {
+  }
+
+  static class RestTestClientAssertionTest {
+    RestTestClient client;
+
+    @Test
+    void shouldExpectStatus() {
+      this.client.get().uri("/").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    void shouldExpectHeader() {
+      this.client.get().uri("/").exchange().expectHeader().exists("X-Header");
+    }
+
+    @Test
+    void shouldExpectCookie() {
+      this.client.get().uri("/").exchange().expectCookie().exists("cookie");
+    }
+
+    @Test
+    void shouldExpectBody() {
+      this.client.get().uri("/").exchange().expectBody(String.class).isEqualTo("body");
+    }
+
+    @Test
+    void shouldExpectAll() {
+      this.client.get().uri("/").exchange().expectAll(spec -> spec.expectStatus().isOk());
+    }
+  }
+
+  static class RestTestClientWithoutAssertionTest {
+    RestTestClient client;
+
+    @Test
+    void shouldNotContainAssertion() {
+      this.client.get().uri("/").exchange().returnResult(String.class);
+    }
   }
 
   static class ArchRuleCheckTest {
