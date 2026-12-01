@@ -216,15 +216,16 @@ following counts:
 | Framework      | Recognized call                                                              |
 |----------------|-------------------------------------------------------------------------------|
 | JUnit          | any method on `org.junit.jupiter.api.Assertions`                             |
-| AssertJ        | any method on `org.assertj.core.api.Assertions`                              |
+| AssertJ        | any method on `org.assertj.core.api.Assertions`, `BDDAssertions` or `WithAssertions`, and on soft assertions such as `SoftAssertions` |
 | Hamcrest       | any method on `org.hamcrest.MatcherAssert`                                   |
 | Truth          | any method on `com.google.common.truth.Truth`                                |
 | Playwright     | any method on `com.microsoft.playwright.assertions.PlaywrightAssertions`     |
-| Mockito        | `org.mockito.Mockito.verify*`, `inOrder`, `capture`                          |
+| Mockito        | `org.mockito.Mockito.verify*`, `inOrder`, `capture`, `BDDMockito.then(...).should*`, `MockedStatic.verify*` |
 | Cucumber       | any method on `io.cucumber.java.en.Then` or `io.cucumber.java.en.Given`      |
 | Spring MockMvc | `org.springframework.test.web.servlet.ResultActions.andExpect` / `andExpectAll` |
 | Spring RestTestClient | `expect*` methods on `org.springframework.test.web.servlet.client.RestTestClient$ResponseSpec` |
 | Spring WebTestClient | `expect*` methods on `org.springframework.test.web.reactive.server.WebTestClient$ResponseSpec` |
+| Reactor        | `verify*` methods on `reactor.test.StepVerifier`, except `verifyLater`       |
 | ArchUnit       | `com.tngtech.archunit.lang.ArchRule.check`                                   |
 | Taikai         | `com.enofex.taikai.Taikai.check` / `checkAll`                                |
 
