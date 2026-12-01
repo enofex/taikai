@@ -15,6 +15,10 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
+import org.assertj.core.api.BDDAssertions;
+import org.assertj.core.api.BDDSoftAssertions;
+import org.assertj.core.api.SoftAssertions;
+import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -31,9 +35,12 @@ import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.BDDMockito;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import reactor.core.publisher.Flux;
+import reactor.test.StepVerifier;
 
 class JUnitConfigurerTest {
 
@@ -201,7 +208,11 @@ class JUnitConfigurerTest {
         HelperMethodAssertionTest.class,
         MethodReferenceAssertionTest.class,
         RestTestClientAssertionTest.class,
-        WebTestClientAssertionTest.class})
+        WebTestClientAssertionTest.class,
+        AssertJAssertionTest.class,
+        AssertJWithAssertionsTest.class,
+        MockitoBddAndStaticVerificationTest.class,
+        StepVerifierAssertionTest.class})
     void shouldApplyMethodsContainAssertionsOrVerificationsRule(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -218,7 +229,10 @@ class JUnitConfigurerTest {
         InvalidAssertionTest.class,
         RecursiveHelperMethodWithoutAssertionTest.class,
         RestTestClientWithoutAssertionTest.class,
-        WebTestClientWithoutAssertionTest.class})
+        WebTestClientWithoutAssertionTest.class,
+        BddMockitoThenWithoutShouldTest.class,
+        StepVerifierWithoutVerifyTest.class,
+        StepVerifierVerifyLaterTest.class})
     void shouldThrowWhenMethodDoesNotContainAssertionsOrVerifications(Class<?> fixture) {
       Taikai taikai = Taikai.builder()
           .classes(fixture)
@@ -794,6 +808,101 @@ class JUnitConfigurerTest {
     @Test
     void shouldNotContainAssertion() {
       this.client.get().uri("/").exchange().returnResult(String.class);
+    }
+  }
+
+  static class AssertJAssertionTest {
+    SoftAssertions softly;
+    BDDSoftAssertions bddSoftly;
+
+    @Test
+    void shouldAssertWithBddAssertions() {
+      BDDAssertions.then(1 + 1).isEqualTo(2);
+    }
+
+    @Test
+    void shouldAssertSoftly() {
+      SoftAssertions.assertSoftly(soft -> soft.assertThat(1 + 1).isEqualTo(2));
+    }
+
+    @Test
+    void shouldAssertWithInjectedSoftAssertions() {
+      this.softly.assertThat(1 + 1).isEqualTo(2);
+    }
+
+    @Test
+    void shouldAssertWithInjectedBddSoftAssertions() {
+      this.bddSoftly.then(1 + 1).isEqualTo(2);
+    }
+  }
+
+  static class AssertJWithAssertionsTest implements WithAssertions {
+    @Test
+    void shouldAssertWithInheritedAssertions() {
+      assertThat(1 + 1).isEqualTo(2);
+    }
+  }
+
+  static class MockitoBddAndStaticVerificationTest {
+    List<?> list = BDDMockito.mock(List.class);
+
+    @Test
+    void shouldVerifyWithBddThenShould() {
+      this.list.size();
+      BDDMockito.then(this.list).should().size();
+    }
+
+    @Test
+    void shouldVerifyWithBddThenShouldHaveNoInteractions() {
+      BDDMockito.then(this.list).shouldHaveNoInteractions();
+    }
+
+    @Test
+    void shouldVerifyMockedStatic() {
+      try (MockedStatic<Math> math = Mockito.mockStatic(Math.class)) {
+        math.verify(() -> Math.abs(1));
+      }
+    }
+  }
+
+  static class BddMockitoThenWithoutShouldTest {
+    List<?> list = BDDMockito.mock(List.class);
+
+    @Test
+    void shouldNotContainVerification() {
+      BDDMockito.then(this.list);
+    }
+  }
+
+  static class StepVerifierAssertionTest {
+    @Test
+    void shouldVerifyComplete() {
+      StepVerifier.create(Flux.just(1)).expectNext(1).verifyComplete();
+    }
+
+    @Test
+    void shouldVerify() {
+      StepVerifier.create(Flux.just(1)).expectNext(1).expectComplete().verify();
+    }
+
+    @Test
+    void shouldVerifyError() {
+      StepVerifier.create(Flux.error(new IllegalStateException()))
+          .verifyError(IllegalStateException.class);
+    }
+  }
+
+  static class StepVerifierWithoutVerifyTest {
+    @Test
+    void shouldNotContainAssertion() {
+      StepVerifier.create(Flux.just(1)).expectNext(1).expectComplete();
+    }
+  }
+
+  static class StepVerifierVerifyLaterTest {
+    @Test
+    void shouldNotContainAssertion() {
+      StepVerifier.create(Flux.just(1)).expectNext(1).expectComplete().verifyLater();
     }
   }
 

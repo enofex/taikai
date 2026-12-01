@@ -58,14 +58,18 @@ final class ContainAssertionsOrVerifications {
       private boolean assertionOrVerification(JavaCodeUnitAccess<?> call) {
         return junit(call) ||
             mockito(call) ||
+            mockitoStatic(call) ||
+            bddMockito(call) ||
             hamcrest(call) ||
             assertJ(call) ||
+            assertJSoftAssertions(call) ||
             truth(call) ||
             playwright(call) ||
             cucumber(call) ||
             springMockMvc(call) ||
             springRestTestClient(call) ||
             springWebTestClient(call) ||
+            reactorStepVerifier(call) ||
             archRule(call) ||
             taikai(call);
       }
@@ -81,12 +85,31 @@ final class ContainAssertionsOrVerifications {
             || "capture".equals(call.getName()));
       }
 
+      private boolean mockitoStatic(JavaCodeUnitAccess<?> call) {
+        return declaredBy(call, "org.mockito.MockedStatic")
+            && call.getName().startsWith("verify");
+      }
+
+      private boolean bddMockito(JavaCodeUnitAccess<?> call) {
+        // then(mock) alone verifies nothing, the verification happens in should()
+        return declaredBy(call, "org.mockito.BDDMockito$Then")
+            && call.getName().startsWith("should");
+      }
+
       private boolean hamcrest(JavaCodeUnitAccess<?> call) {
         return declaredBy(call, "org.hamcrest.MatcherAssert");
       }
 
       private boolean assertJ(JavaCodeUnitAccess<?> call) {
-        return declaredBy(call, "org.assertj.core.api.Assertions");
+        return declaredBy(call, "org.assertj.core.api.Assertions")
+            || declaredBy(call, "org.assertj.core.api.BDDAssertions")
+            || declaredBy(call, "org.assertj.core.api.WithAssertions");
+      }
+
+      private boolean assertJSoftAssertions(JavaCodeUnitAccess<?> call) {
+        // SoftAssertions.assertSoftly(...), softly.assertThat(...) on an injected SoftAssertions
+        // and the other soft assertion types are all soft assertion providers.
+        return call.getTargetOwner().isAssignableTo("org.assertj.core.api.SoftAssertionsProvider");
       }
 
       private boolean truth(JavaCodeUnitAccess<?> call) {
@@ -118,6 +141,15 @@ final class ContainAssertionsOrVerifications {
         return
             declaredBy(call, "org.springframework.test.web.reactive.server.WebTestClient$ResponseSpec")
                 && call.getName().startsWith("expect");
+      }
+
+      private boolean reactorStepVerifier(JavaCodeUnitAccess<?> call) {
+        // A StepVerifier neither subscribes nor checks its expectations until a verify method is
+        // called, and verifyLater() only subscribes without checking anything.
+        return (declaredBy(call, "reactor.test.StepVerifier")
+            || declaredBy(call, "reactor.test.StepVerifier$LastStep"))
+            && call.getName().startsWith("verify")
+            && !"verifyLater".equals(call.getName());
       }
 
       private boolean archRule(JavaCodeUnitAccess<?> call) {
