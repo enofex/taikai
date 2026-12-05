@@ -78,7 +78,7 @@ validation:
 extra:
   taikai:
     # Updated by the release workflow
-    version: 3.0.1
+    version: 3.1.0
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/enofex/taikai
