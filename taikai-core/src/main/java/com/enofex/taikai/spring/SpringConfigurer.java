@@ -204,8 +204,8 @@ public final class SpringConfigurer extends AbstractConfigurer implements Disabl
    * Adds a rule that methods carrying an annotation which Spring applies through a proxy must not
    * be invoked from within the class that declares them.
    *
-   * <p>Spring implements {@code @Transactional}, {@code @Async}, caching, method security and
-   * retries by wrapping the bean in a proxy. A call such as {@code this.send()} targets the bean
+   * <p>Spring implements {@code @Transactional}, {@code @Async}, caching, method security,
+   * retries and concurrency limits by wrapping the bean in a proxy. A call such as {@code this.send()} targets the bean
    * instance directly instead of the proxy, so the annotation on the called method is silently
    * ignored, no transaction is started, no thread is switched, no cache is consulted and no
    * security check is performed. The proxy is only involved when the call comes from another
@@ -220,9 +220,13 @@ public final class SpringConfigurer extends AbstractConfigurer implements Disabl
    *   <li>{@code org.springframework.cache.annotation.Cacheable}</li>
    *   <li>{@code org.springframework.cache.annotation.CacheEvict}</li>
    *   <li>{@code org.springframework.cache.annotation.CachePut}</li>
+   *   <li>{@code org.springframework.cache.annotation.Caching}</li>
    *   <li>{@code org.springframework.security.access.prepost.PreAuthorize}</li>
    *   <li>{@code org.springframework.security.access.prepost.PostAuthorize}</li>
+   *   <li>{@code org.springframework.security.access.annotation.Secured}</li>
    *   <li>{@code org.springframework.retry.annotation.Retryable}</li>
+   *   <li>{@code org.springframework.resilience.annotation.Retryable}</li>
+   *   <li>{@code org.springframework.resilience.annotation.ConcurrencyLimit}</li>
    * </ul>
    *
    * <p>Only annotations declared on the called method are taken into account. Since the receiver

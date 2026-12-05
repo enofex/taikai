@@ -24,7 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.context.annotation.Bean;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -159,7 +162,10 @@ class SpringConfigurerTest {
     @ParameterizedTest(name = "{0}")
     @ValueSource(classes = {ServiceWithSelfInvokedCacheableMethod.class,
         ServiceWithSelfInvokedCacheEvictMethod.class,
-        ServiceWithSelfInvokedTransactionalMethod.class})
+        ServiceWithSelfInvokedCachingMethod.class,
+        ServiceWithSelfInvokedTransactionalMethod.class,
+        ServiceWithSelfInvokedRetryableMethod.class,
+        ServiceWithSelfInvokedConcurrencyLimitMethod.class})
     void shouldThrowWhenProxiedMethodIsCalledFromSameClass(Class<?> service) {
       Taikai taikai = Taikai.builder()
           .classes(service)
@@ -344,6 +350,42 @@ class SpringConfigurerTest {
 
     @CacheEvict("values")
     public void evict() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedCachingMethod {
+
+    public void process() {
+      evict();
+    }
+
+    @Caching(evict = @CacheEvict("values"))
+    public void evict() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedRetryableMethod {
+
+    public void process() {
+      send();
+    }
+
+    @Retryable
+    public void send() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedConcurrencyLimitMethod {
+
+    public void process() {
+      send();
+    }
+
+    @ConcurrencyLimit(1)
+    public void send() {
     }
   }
 

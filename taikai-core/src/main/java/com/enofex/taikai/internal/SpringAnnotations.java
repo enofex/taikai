@@ -47,12 +47,20 @@ public final class SpringAnnotations {
       "org.springframework.cache.annotation.CacheEvict";
   public static final String ANNOTATION_CACHE_PUT =
       "org.springframework.cache.annotation.CachePut";
+  public static final String ANNOTATION_CACHING =
+      "org.springframework.cache.annotation.Caching";
   public static final String ANNOTATION_PRE_AUTHORIZE =
       "org.springframework.security.access.prepost.PreAuthorize";
   public static final String ANNOTATION_POST_AUTHORIZE =
       "org.springframework.security.access.prepost.PostAuthorize";
+  public static final String ANNOTATION_SECURED =
+      "org.springframework.security.access.annotation.Secured";
   public static final String ANNOTATION_RETRYABLE =
       "org.springframework.retry.annotation.Retryable";
+  public static final String ANNOTATION_RESILIENCE_RETRYABLE =
+      "org.springframework.resilience.annotation.Retryable";
+  public static final String ANNOTATION_CONCURRENCY_LIMIT =
+      "org.springframework.resilience.annotation.ConcurrencyLimit";
 
   private SpringAnnotations() {
   }
