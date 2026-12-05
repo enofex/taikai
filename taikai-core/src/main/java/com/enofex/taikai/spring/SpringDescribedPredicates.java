@@ -6,6 +6,8 @@ import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_AUTOWIRED;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CACHEABLE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CACHE_EVICT;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CACHE_PUT;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CACHING;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONCURRENCY_LIMIT;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONFIGURATION;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONFIGURATION_PROPERTIES;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONTROLLER;
@@ -13,8 +15,10 @@ import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_DATA_REPOS
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_POST_AUTHORIZE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_PRE_AUTHORIZE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_REPOSITORY;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_RESILIENCE_RETRYABLE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_REST_CONTROLLER;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_RETRYABLE;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_SECURED;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_SERVICE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_SPRING_BOOT_APPLICATION;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_TRANSACTIONAL;
@@ -41,9 +45,13 @@ final class SpringDescribedPredicates {
       ANNOTATION_CACHEABLE,
       ANNOTATION_CACHE_EVICT,
       ANNOTATION_CACHE_PUT,
+      ANNOTATION_CACHING,
       ANNOTATION_PRE_AUTHORIZE,
       ANNOTATION_POST_AUTHORIZE,
-      ANNOTATION_RETRYABLE);
+      ANNOTATION_SECURED,
+      ANNOTATION_RETRYABLE,
+      ANNOTATION_RESILIENCE_RETRYABLE,
+      ANNOTATION_CONCURRENCY_LIMIT);
 
   static final Collection<String> ANNOTATIONS_TRANSACTIONAL = List.of(
       ANNOTATION_TRANSACTIONAL,

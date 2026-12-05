@@ -65,8 +65,8 @@ These annotations are checked. None of them has to be on the classpath:
 `noSelfInvocationOfProxiedMethods()`
 `noSelfInvocationOfProxiedMethods(Collection<String> annotationTypes)`
 
-Spring implements `@Transactional`, `@Async`, caching, method security and retries by wrapping the
-bean in a proxy. A call such as `this.save()` targets the bean instance directly rather than the
+Spring implements `@Transactional`, `@Async`, caching, method security, retries and concurrency
+limits by wrapping the bean in a proxy. A call such as `this.save()` targets the bean instance directly rather than the
 proxy, so the annotation on the called method is silently ignored: no transaction is started, no
 thread is switched, no cache is consulted, no security check runs. The proxy is only involved when
 the call arrives from another bean.
@@ -98,9 +98,13 @@ By default these annotations are checked. None of them has to be on the classpat
 - `org.springframework.cache.annotation.Cacheable`
 - `org.springframework.cache.annotation.CacheEvict`
 - `org.springframework.cache.annotation.CachePut`
+- `org.springframework.cache.annotation.Caching`
 - `org.springframework.security.access.prepost.PreAuthorize`
 - `org.springframework.security.access.prepost.PostAuthorize`
+- `org.springframework.security.access.annotation.Secured`
 - `org.springframework.retry.annotation.Retryable`
+- `org.springframework.resilience.annotation.Retryable`
+- `org.springframework.resilience.annotation.ConcurrencyLimit`
 
 Pass a collection of fully qualified names to replace that list:
 
