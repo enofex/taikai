@@ -32,6 +32,16 @@ jobs:
       - name: Set documentation version
         run: sed -i -E '/^  taikai:/,/version:/ s/^([[:space:]]+version:[[:space:]]*).*/\1'"${VERSION}"'/' mkdocs.yml
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.x
+
+      - name: Deploy documentation
+        run: |
+          pip install -r requirements-docs.txt
+          mkdocs gh-deploy --force
+
       - name: Commit & Push changes
         uses: actions-js/push@master
         with:

@@ -70,3 +70,4 @@ Thumbs.db
 # MkDocs
 .venv-docs/
 /site/
+__pycache__/
