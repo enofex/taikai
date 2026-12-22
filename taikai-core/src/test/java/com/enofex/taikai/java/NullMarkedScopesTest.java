@@ -30,12 +30,18 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.JarURLConnection;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -148,6 +154,15 @@ class NullMarkedScopesTest {
   @Nested
   class PackageInfoOfTheSameLocation {
 
+    private final List<Path> jars = new ArrayList<>();
+
+    @AfterEach
+    void closeJars() throws IOException {
+      for (Path jar : jars) {
+        ((JarURLConnection) jarUrl(jar, "").openConnection()).getJarFile().close();
+      }
+    }
+
     @Test
     void shouldNotUsePackageInfoOfAnotherSourceSet() {
       // com.enofex.taikai.java is null-marked by the package-info of the main classes only
@@ -180,7 +195,7 @@ class NullMarkedScopesTest {
       assertThrows(AssertionError.class, taikai(classes, NullMarking.jspecify())::check);
     }
 
-    private static JavaClasses importFromJar(Path jar, Class<?> fixture, boolean withPackageInfo)
+    private JavaClasses importFromJar(Path jar, Class<?> fixture, boolean withPackageInfo)
         throws IOException {
       String classFile = fixture.getName().replace('.', '/') + ".class";
 
@@ -192,8 +207,13 @@ class NullMarkedScopesTest {
         }
       }
 
-      return new ClassFileImporter().importUrl(
-          URI.create("jar:" + jar.toUri() + "!/" + classFile).toURL());
+      jars.add(jar);
+
+      return new ClassFileImporter().importUrl(jarUrl(jar, classFile));
+    }
+
+    private static URL jarUrl(Path jar, String entry) throws MalformedURLException {
+      return URI.create("jar:" + jar.toUri() + "!/" + entry).toURL();
     }
 
     private static void copy(String resource, JarOutputStream out) throws IOException {
