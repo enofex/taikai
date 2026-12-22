@@ -16,11 +16,17 @@ import com.enofex.taikai.core.TaikaiRule.Configuration;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumeratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -50,6 +56,9 @@ class EntitiesConfigurerTest {
         () -> assertSame(configurer, configurer.fieldsShouldNotBeOfType(uuid)),
         () -> assertSame(configurer,
             configurer.fieldsShouldNotBeOfType(uuid, defaultConfiguration())),
+        () -> assertSame(configurer, configurer.enumsShouldBeMappedAsString()),
+        () -> assertSame(configurer,
+            configurer.enumsShouldBeMappedAsString(defaultConfiguration())),
         () -> assertSame(configurer, configurer.namesShouldMatch(".+Entity")),
         () -> assertSame(configurer,
             configurer.namesShouldMatch(".+Entity", defaultConfiguration())),
@@ -283,6 +292,100 @@ class EntitiesConfigurerTest {
   }
 
   @Nested
+  class EnumsShouldBeMappedAsString {
+
+    @Test
+    void shouldNotThrowWhenEnumIsMappedAsString() {
+      Taikai taikai = Taikai.builder()
+          .classes(StringEnumEntity.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldThrowForEachEnumMappedAsOrdinal() {
+      Taikai taikai = Taikai.builder()
+          .classes(OrdinalEnumEntity.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains(OrdinalEnumEntity.class.getName() + ".implicit"));
+      assertTrue(failure.getMessage().contains(OrdinalEnumEntity.class.getName() + ".defaulted"));
+      assertTrue(failure.getMessage().contains(OrdinalEnumEntity.class.getName() + ".ordinal"));
+      assertFalse(failure.getMessage().contains(OrdinalEnumEntity.class.getName() + ".string"));
+    }
+
+    @Test
+    void shouldThrowWhenMappedSuperclassEnumIsMappedAsOrdinal() {
+      Taikai taikai = Taikai.builder()
+          .classes(OrdinalEnumBase.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains(OrdinalEnumBase.class.getName() + ".status"));
+    }
+
+    @Test
+    void shouldNotThrowWhenEmbeddableEnumIsMappedAsString() {
+      Taikai taikai = Taikai.builder()
+          .classes(StringEnumEmbeddable.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldThrowWhenEmbeddableEnumIsMappedAsOrdinal() {
+      Taikai taikai = Taikai.builder()
+          .classes(OrdinalEnumEmbeddable.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains(OrdinalEnumEmbeddable.class.getName() + ".status"));
+    }
+
+    @Test
+    void shouldIgnoreEnumsThatAreNotMappedByOrdinal() {
+      Taikai taikai = Taikai.builder()
+          .classes(UnmappedEnumEntity.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldIgnoreClassesThatAreNotEntities() {
+      Taikai taikai = Taikai.builder()
+          .classes(StatusHolder.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldHonorConfigurationExclusions() {
+      Taikai taikai = Taikai.builder()
+          .jpa(jpa -> jpa.entities(entities -> entities
+              .enumsShouldBeMappedAsString(
+                  Configuration.of(
+                      new ClassFileImporter().importClasses(StringEnumEntity.class,
+                          OrdinalEnumEntity.class),
+                      List.of(OrdinalEnumEntity.class.getName())))))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+  }
+
+  @Nested
   class NamesShouldMatch {
 
     @Test
@@ -440,5 +543,97 @@ class EntitiesConfigurerTest {
   static class Customer {
     @Id
     private Long id;
+  }
+
+  enum Status {
+    ACTIVE, INACTIVE
+  }
+
+  enum Rating {
+    GOOD(1), BAD(2);
+
+    @EnumeratedValue
+    private final int code;
+
+    Rating(int code) {
+      this.code = code;
+    }
+  }
+
+  static class StatusConverter implements AttributeConverter<Status, String> {
+
+    @Override
+    public String convertToDatabaseColumn(Status status) {
+      return status.name();
+    }
+
+    @Override
+    public Status convertToEntityAttribute(String value) {
+      return Status.valueOf(value);
+    }
+  }
+
+  @Entity
+  static class StringEnumEntity {
+    @Id
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+  }
+
+  @Entity
+  static class OrdinalEnumEntity {
+    @Id
+    private Long id;
+
+    private Status implicit;
+
+    @Enumerated
+    private Status defaulted;
+
+    @Enumerated(EnumType.ORDINAL)
+    private Status ordinal;
+
+    @Enumerated(EnumType.STRING)
+    private Status string;
+  }
+
+  @MappedSuperclass
+  abstract static class OrdinalEnumBase {
+    private Status status;
+  }
+
+  @Embeddable
+  static class StringEnumEmbeddable {
+    @Enumerated(EnumType.STRING)
+    private Status status;
+  }
+
+  @Embeddable
+  static class OrdinalEnumEmbeddable {
+    private Status status;
+  }
+
+  @Entity
+  static class UnmappedEnumEntity {
+    private static final Status DEFAULT_STATUS = Status.ACTIVE;
+
+    @Id
+    private Long id;
+
+    private transient Status cached;
+
+    @Transient
+    private Status computed;
+
+    @Convert(converter = StatusConverter.class)
+    private Status converted;
+
+    private Rating rating;
+  }
+
+  static class StatusHolder {
+    private Status status;
   }
 }

@@ -4,7 +4,10 @@ import static com.enofex.taikai.core.TaikaiRule.Configuration.defaultConfigurati
 import static com.enofex.taikai.internal.ArchConditions.haveFieldMatching;
 import static com.enofex.taikai.internal.ArchConditions.notHaveFieldTypesMatching;
 import static com.enofex.taikai.internal.JakartaAnnotations.ANNOTATION_VERSION;
+import static com.enofex.taikai.jpa.EnumMappings.beMappedAsString;
+import static com.enofex.taikai.jpa.EnumMappings.persistentEnumFields;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntity;
+import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntityMappedSuperclassOrEmbeddable;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntityOrMappedSuperclass;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithIdOrEmbeddedId;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithVersion;
@@ -35,6 +38,7 @@ import com.tngtech.archunit.core.domain.JavaModifier;
  *             .shouldHaveFieldAnnotatedWithVersion()
  *             .fieldsShouldNotBeOfType(
  *                 ClassCriteria.type(Date.class).or(ClassCriteria.assignableTo(Date.class)))
+ *             .enumsShouldBeMappedAsString()
  *             .namesShouldMatch(".+Entity"))
  *     )
  *     .build()
@@ -160,6 +164,35 @@ public final class EntitiesConfigurer extends AbstractConfigurer implements Disa
         .should(notHaveFieldTypesMatching(forbiddenTypes))
         .as("Entity fields should not be of types %s".formatted(
             forbiddenTypes.getDescription())), configuration));
+  }
+
+  /**
+   * Adds a rule that enum fields declared in entities, mapped superclasses and embeddables must be
+   * annotated with {@code jakarta.persistence.Enumerated} and {@code EnumType.STRING}. Static and transient
+   * fields are ignored, including fields annotated with {@code jakarta.persistence.Transient}.
+   * The same applies to fields annotated with {@code jakarta.persistence.Convert} and to enums
+   * that use {@code jakarta.persistence.EnumeratedValue}.
+   *
+   * @return this configurer for fluent chaining
+   */
+  public EntitiesConfigurer enumsShouldBeMappedAsString() {
+    return enumsShouldBeMappedAsString(defaultConfiguration());
+  }
+
+  /**
+   * See {@link #enumsShouldBeMappedAsString()}, but with {@link Configuration} for customization.
+   *
+   * @param configuration the rule configuration
+   * @return this configurer for fluent chaining
+   */
+  public EntitiesConfigurer enumsShouldBeMappedAsString(Configuration configuration) {
+    return addRule(TaikaiRule.of(fields()
+        .that().areDeclaredInClassesThat(
+            are(annotatedWithEntityMappedSuperclassOrEmbeddable(true)))
+        .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
+        .and(are(persistentEnumFields()))
+        .should(beMappedAsString())
+        .as("Entity enum fields should be mapped as strings"), configuration));
   }
 
   /**
