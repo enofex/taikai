@@ -99,9 +99,17 @@ By default these annotations are checked. None of them has to be on the classpat
 - `org.springframework.cache.annotation.CacheEvict`
 - `org.springframework.cache.annotation.CachePut`
 - `org.springframework.cache.annotation.Caching`
+- `javax.cache.annotation.CacheResult`
+- `javax.cache.annotation.CachePut`
+- `javax.cache.annotation.CacheRemove`
+- `javax.cache.annotation.CacheRemoveAll`
 - `org.springframework.security.access.prepost.PreAuthorize`
 - `org.springframework.security.access.prepost.PostAuthorize`
+- `org.springframework.security.access.prepost.PreFilter`
+- `org.springframework.security.access.prepost.PostFilter`
 - `org.springframework.security.access.annotation.Secured`
+- `jakarta.annotation.security.RolesAllowed`
+- `jakarta.annotation.security.DenyAll`
 - `org.springframework.retry.annotation.Retryable`
 - `org.springframework.resilience.annotation.Retryable`
 - `org.springframework.resilience.annotation.ConcurrencyLimit`
