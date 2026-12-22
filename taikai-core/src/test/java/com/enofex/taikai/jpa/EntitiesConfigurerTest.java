@@ -330,6 +330,27 @@ class EntitiesConfigurerTest {
     }
 
     @Test
+    void shouldNotThrowWhenEmbeddableEnumIsMappedAsString() {
+      Taikai taikai = Taikai.builder()
+          .classes(StringEnumEmbeddable.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldThrowWhenEmbeddableEnumIsMappedAsOrdinal() {
+      Taikai taikai = Taikai.builder()
+          .classes(OrdinalEnumEmbeddable.class)
+          .jpa(jpa -> jpa.entities(EntitiesConfigurer::enumsShouldBeMappedAsString))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains(OrdinalEnumEmbeddable.class.getName() + ".status"));
+    }
+
+    @Test
     void shouldIgnoreEnumsThatAreNotMappedByOrdinal() {
       Taikai taikai = Taikai.builder()
           .classes(UnmappedEnumEntity.class)
@@ -580,6 +601,17 @@ class EntitiesConfigurerTest {
 
   @MappedSuperclass
   abstract static class OrdinalEnumBase {
+    private Status status;
+  }
+
+  @Embeddable
+  static class StringEnumEmbeddable {
+    @Enumerated(EnumType.STRING)
+    private Status status;
+  }
+
+  @Embeddable
+  static class OrdinalEnumEmbeddable {
     private Status status;
   }
 

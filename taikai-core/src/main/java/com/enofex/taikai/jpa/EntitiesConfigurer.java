@@ -7,6 +7,7 @@ import static com.enofex.taikai.internal.JakartaAnnotations.ANNOTATION_VERSION;
 import static com.enofex.taikai.jpa.EnumMappings.beMappedAsString;
 import static com.enofex.taikai.jpa.EnumMappings.persistentEnumFields;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntity;
+import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntityMappedSuperclassOrEmbeddable;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithEntityOrMappedSuperclass;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithIdOrEmbeddedId;
 import static com.enofex.taikai.jpa.JpaDescribedPredicates.annotatedWithVersion;
@@ -166,8 +167,8 @@ public final class EntitiesConfigurer extends AbstractConfigurer implements Disa
   }
 
   /**
-   * Adds a rule that enum fields declared in entities and mapped superclasses must be annotated
-   * with {@code jakarta.persistence.Enumerated} and {@code EnumType.STRING}. Static and transient
+   * Adds a rule that enum fields declared in entities, mapped superclasses and embeddables must be
+   * annotated with {@code jakarta.persistence.Enumerated} and {@code EnumType.STRING}. Static and transient
    * fields are ignored, including fields annotated with {@code jakarta.persistence.Transient}.
    * The same applies to fields annotated with {@code jakarta.persistence.Convert} and to enums
    * that use {@code jakarta.persistence.EnumeratedValue}.
@@ -186,7 +187,8 @@ public final class EntitiesConfigurer extends AbstractConfigurer implements Disa
    */
   public EntitiesConfigurer enumsShouldBeMappedAsString(Configuration configuration) {
     return addRule(TaikaiRule.of(fields()
-        .that().areDeclaredInClassesThat(are(annotatedWithEntityOrMappedSuperclass(true)))
+        .that().areDeclaredInClassesThat(
+            are(annotatedWithEntityMappedSuperclassOrEmbeddable(true)))
         .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
         .and(are(persistentEnumFields()))
         .should(beMappedAsString())

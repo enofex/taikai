@@ -21,7 +21,7 @@ Applies to classes annotated `@Entity`, including composed annotations.
 | `idsShouldNotBeOfType(DescribedPredicate<? super JavaClass> forbiddenTypes)` | `@Id` and `@EmbeddedId` fields of entities and mapped superclasses do not use forbidden types |
 | `shouldHaveFieldAnnotatedWithVersion()` | entities declare or inherit a `@Version` field |
 | `fieldsShouldNotBeOfType(DescribedPredicate<? super JavaClass> forbiddenTypes)` | fields of entities and mapped superclasses do not use forbidden types |
-| `enumsShouldBeMappedAsString()` | enum fields of entities and mapped superclasses use `@Enumerated(EnumType.STRING)` |
+| `enumsShouldBeMappedAsString()` | enum fields of entities, mapped superclasses and embeddables use `@Enumerated(EnumType.STRING)` |
 | `namesShouldMatch(String regex)` | entity names match a regex |
 
 ```java

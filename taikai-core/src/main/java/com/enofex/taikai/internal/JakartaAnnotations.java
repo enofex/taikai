@@ -16,6 +16,7 @@ public final class JakartaAnnotations {
   public static final String ANNOTATION_ENTITY = "jakarta.persistence.Entity";
   public static final String ANNOTATION_MAPPED_SUPERCLASS =
       "jakarta.persistence.MappedSuperclass";
+  public static final String ANNOTATION_EMBEDDABLE = "jakarta.persistence.Embeddable";
   public static final String ANNOTATION_ID = "jakarta.persistence.Id";
   public static final String ANNOTATION_EMBEDDED_ID = "jakarta.persistence.EmbeddedId";
   public static final String ANNOTATION_VERSION = "jakarta.persistence.Version";
