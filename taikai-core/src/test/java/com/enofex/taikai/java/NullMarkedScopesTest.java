@@ -31,6 +31,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.JarURLConnection;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
@@ -158,8 +159,7 @@ class NullMarkedScopesTest {
     @AfterEach
     void closeJars() throws IOException {
       for (Path jar : jars) {
-        URL url = URI.create("jar:" + jar.toUri() + "!/").toURL();
-        ((JarURLConnection) url.openConnection()).getJarFile().close();
+        ((JarURLConnection) jarUrl(jar, "").openConnection()).getJarFile().close();
       }
     }
 
@@ -209,8 +209,11 @@ class NullMarkedScopesTest {
 
       jars.add(jar);
 
-      return new ClassFileImporter().importUrl(
-          URI.create("jar:" + jar.toUri() + "!/" + classFile).toURL());
+      return new ClassFileImporter().importUrl(jarUrl(jar, classFile));
+    }
+
+    private static URL jarUrl(Path jar, String entry) throws MalformedURLException {
+      return URI.create("jar:" + jar.toUri() + "!/" + entry).toURL();
     }
 
     private static void copy(String resource, JarOutputStream out) throws IOException {
