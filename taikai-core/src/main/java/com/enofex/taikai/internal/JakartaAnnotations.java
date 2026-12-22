@@ -19,6 +19,10 @@ public final class JakartaAnnotations {
   public static final String ANNOTATION_ID = "jakarta.persistence.Id";
   public static final String ANNOTATION_EMBEDDED_ID = "jakarta.persistence.EmbeddedId";
   public static final String ANNOTATION_VERSION = "jakarta.persistence.Version";
+  public static final String ANNOTATION_ENUMERATED = "jakarta.persistence.Enumerated";
+  public static final String ANNOTATION_ENUMERATED_VALUE = "jakarta.persistence.EnumeratedValue";
+  public static final String ANNOTATION_CONVERT = "jakarta.persistence.Convert";
+  public static final String ANNOTATION_TRANSIENT = "jakarta.persistence.Transient";
   public static final String ANNOTATION_CONSTRAINT = "jakarta.validation.Constraint";
   public static final String ANNOTATION_JAVAX_CONSTRAINT = "javax.validation.Constraint";
   public static final String ANNOTATION_VALID = "jakarta.validation.Valid";

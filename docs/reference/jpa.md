@@ -9,7 +9,7 @@ referenced by name, so Taikai does not need the JPA API at compile time. The old
 
 | Rule | Enforces |
 |------|----------|
-| [`entities.*`](#entities) | entity visibility, identifier and field types, optimistic locking and naming |
+| [`entities.*`](#entities) | entity visibility, identifier and field types, enum mapping, optimistic locking and naming |
 
 ## Entities
 
@@ -21,6 +21,7 @@ Applies to classes annotated `@Entity`, including composed annotations.
 | `idsShouldNotBeOfType(DescribedPredicate<? super JavaClass> forbiddenTypes)` | `@Id` and `@EmbeddedId` fields of entities and mapped superclasses do not use forbidden types |
 | `shouldHaveFieldAnnotatedWithVersion()` | entities declare or inherit a `@Version` field |
 | `fieldsShouldNotBeOfType(DescribedPredicate<? super JavaClass> forbiddenTypes)` | fields of entities and mapped superclasses do not use forbidden types |
+| `enumsShouldBeMappedAsString()` | enum fields of entities and mapped superclasses use `@Enumerated(EnumType.STRING)` |
 | `namesShouldMatch(String regex)` | entity names match a regex |
 
 ```java
@@ -33,5 +34,6 @@ Applies to classes annotated `@Entity`, including composed annotations.
             ClassCriteria.type(Date.class).or(ClassCriteria.assignableTo(Date.class))
                 .or(ClassCriteria.type(Calendar.class))
                 .or(ClassCriteria.assignableTo(Calendar.class)))
+        .enumsShouldBeMappedAsString()
         .namesShouldMatch(".+Entity")))
 ```

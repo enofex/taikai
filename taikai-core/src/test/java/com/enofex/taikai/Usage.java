@@ -348,6 +348,9 @@ class Usage {
                 .shouldNotDependOnOtherResources(defaultConfiguration())))
         .jpa(jpa -> jpa
             .entities(entities -> entities
+                .enumsShouldBeMappedAsString()
+                .enumsShouldBeMappedAsString(defaultConfiguration())
+
                 .fieldsShouldNotBeOfType(ClassCriteria.assignableTo(Date.class))
                 .fieldsShouldNotBeOfType(ClassCriteria.assignableTo(Date.class), defaultConfiguration())
 
