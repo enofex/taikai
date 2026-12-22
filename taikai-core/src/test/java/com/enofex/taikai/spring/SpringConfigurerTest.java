@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.enofex.taikai.Taikai;
 import com.enofex.taikai.configures.Customizer;
 import com.enofex.taikai.core.TaikaiRule.Configuration;
+import jakarta.annotation.security.DenyAll;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -14,6 +16,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.cache.annotation.CachePut;
+import javax.cache.annotation.CacheRemove;
+import javax.cache.annotation.CacheRemoveAll;
+import javax.cache.annotation.CacheResult;
+import javax.cache.annotation.CacheValue;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -29,6 +36,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PostAuthorize;
+import org.springframework.security.access.prepost.PostFilter;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.prepost.PreFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -163,6 +175,17 @@ class SpringConfigurerTest {
     @ValueSource(classes = {ServiceWithSelfInvokedCacheableMethod.class,
         ServiceWithSelfInvokedCacheEvictMethod.class,
         ServiceWithSelfInvokedCachingMethod.class,
+        ServiceWithSelfInvokedCacheResultMethod.class,
+        ServiceWithSelfInvokedJCacheCachePutMethod.class,
+        ServiceWithSelfInvokedCacheRemoveMethod.class,
+        ServiceWithSelfInvokedCacheRemoveAllMethod.class,
+        ServiceWithSelfInvokedPreAuthorizeMethod.class,
+        ServiceWithSelfInvokedPostAuthorizeMethod.class,
+        ServiceWithSelfInvokedPreFilterMethod.class,
+        ServiceWithSelfInvokedPostFilterMethod.class,
+        ServiceWithSelfInvokedSecuredMethod.class,
+        ServiceWithSelfInvokedRolesAllowedMethod.class,
+        ServiceWithSelfInvokedDenyAllMethod.class,
         ServiceWithSelfInvokedTransactionalMethod.class,
         ServiceWithSelfInvokedRetryableMethod.class,
         ServiceWithSelfInvokedConcurrencyLimitMethod.class})
@@ -362,6 +385,141 @@ class SpringConfigurerTest {
 
     @Caching(evict = @CacheEvict("values"))
     public void evict() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedPreAuthorizeMethod {
+
+    public void process() {
+      send();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void send() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedPostAuthorizeMethod {
+
+    public void process() {
+      load();
+    }
+
+    @PostAuthorize("returnObject == authentication.name")
+    public String load() {
+      return "value";
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedPreFilterMethod {
+
+    public void process() {
+      send(List.of());
+    }
+
+    @PreFilter("filterObject.startsWith(authentication.name)")
+    public void send(List<String> values) {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedPostFilterMethod {
+
+    public void process() {
+      load();
+    }
+
+    @PostFilter("filterObject.startsWith(authentication.name)")
+    public List<String> load() {
+      return List.of();
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedSecuredMethod {
+
+    public void process() {
+      send();
+    }
+
+    @Secured("ROLE_ADMIN")
+    public void send() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedRolesAllowedMethod {
+
+    public void process() {
+      send();
+    }
+
+    @RolesAllowed("ADMIN")
+    public void send() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedDenyAllMethod {
+
+    public void process() {
+      send();
+    }
+
+    @DenyAll
+    public void send() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedCacheResultMethod {
+
+    public void process() {
+      load();
+    }
+
+    @CacheResult
+    public String load() {
+      return "value";
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedJCacheCachePutMethod {
+
+    public void process() {
+      store("value");
+    }
+
+    @CachePut
+    public void store(@CacheValue String value) {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedCacheRemoveMethod {
+
+    public void process() {
+      evict();
+    }
+
+    @CacheRemove
+    public void evict() {
+    }
+  }
+
+  @Service
+  static class ServiceWithSelfInvokedCacheRemoveAllMethod {
+
+    public void process() {
+      evictAll();
+    }
+
+    @CacheRemoveAll
+    public void evictAll() {
     }
   }
 

@@ -13,7 +13,9 @@ import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONFIGURAT
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONTROLLER;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_DATA_REPOSITORY;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_POST_AUTHORIZE;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_POST_FILTER;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_PRE_AUTHORIZE;
+import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_PRE_FILTER;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_REPOSITORY;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_RESILIENCE_RETRYABLE;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_REST_CONTROLLER;
@@ -24,6 +26,7 @@ import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_SPRING_BOO
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_TRANSACTIONAL;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_VALUE;
 
+import com.enofex.taikai.internal.JCacheAnnotations;
 import com.enofex.taikai.internal.JakartaAnnotations;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -46,9 +49,17 @@ final class SpringDescribedPredicates {
       ANNOTATION_CACHE_EVICT,
       ANNOTATION_CACHE_PUT,
       ANNOTATION_CACHING,
+      JCacheAnnotations.ANNOTATION_CACHE_RESULT,
+      JCacheAnnotations.ANNOTATION_CACHE_PUT,
+      JCacheAnnotations.ANNOTATION_CACHE_REMOVE,
+      JCacheAnnotations.ANNOTATION_CACHE_REMOVE_ALL,
       ANNOTATION_PRE_AUTHORIZE,
       ANNOTATION_POST_AUTHORIZE,
+      ANNOTATION_PRE_FILTER,
+      ANNOTATION_POST_FILTER,
       ANNOTATION_SECURED,
+      JakartaAnnotations.ANNOTATION_ROLES_ALLOWED,
+      JakartaAnnotations.ANNOTATION_DENY_ALL,
       ANNOTATION_RETRYABLE,
       ANNOTATION_RESILIENCE_RETRYABLE,
       ANNOTATION_CONCURRENCY_LIMIT);

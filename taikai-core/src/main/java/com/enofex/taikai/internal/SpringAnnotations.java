@@ -53,6 +53,10 @@ public final class SpringAnnotations {
       "org.springframework.security.access.prepost.PreAuthorize";
   public static final String ANNOTATION_POST_AUTHORIZE =
       "org.springframework.security.access.prepost.PostAuthorize";
+  public static final String ANNOTATION_PRE_FILTER =
+      "org.springframework.security.access.prepost.PreFilter";
+  public static final String ANNOTATION_POST_FILTER =
+      "org.springframework.security.access.prepost.PostFilter";
   public static final String ANNOTATION_SECURED =
       "org.springframework.security.access.annotation.Secured";
   public static final String ANNOTATION_RETRYABLE =

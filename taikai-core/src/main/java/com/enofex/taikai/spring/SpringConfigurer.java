@@ -221,9 +221,17 @@ public final class SpringConfigurer extends AbstractConfigurer implements Disabl
    *   <li>{@code org.springframework.cache.annotation.CacheEvict}</li>
    *   <li>{@code org.springframework.cache.annotation.CachePut}</li>
    *   <li>{@code org.springframework.cache.annotation.Caching}</li>
+   *   <li>{@code javax.cache.annotation.CacheResult}</li>
+   *   <li>{@code javax.cache.annotation.CachePut}</li>
+   *   <li>{@code javax.cache.annotation.CacheRemove}</li>
+   *   <li>{@code javax.cache.annotation.CacheRemoveAll}</li>
    *   <li>{@code org.springframework.security.access.prepost.PreAuthorize}</li>
    *   <li>{@code org.springframework.security.access.prepost.PostAuthorize}</li>
+   *   <li>{@code org.springframework.security.access.prepost.PreFilter}</li>
+   *   <li>{@code org.springframework.security.access.prepost.PostFilter}</li>
    *   <li>{@code org.springframework.security.access.annotation.Secured}</li>
+   *   <li>{@code jakarta.annotation.security.RolesAllowed}</li>
+   *   <li>{@code jakarta.annotation.security.DenyAll}</li>
    *   <li>{@code org.springframework.retry.annotation.Retryable}</li>
    *   <li>{@code org.springframework.resilience.annotation.Retryable}</li>
    *   <li>{@code org.springframework.resilience.annotation.ConcurrencyLimit}</li>

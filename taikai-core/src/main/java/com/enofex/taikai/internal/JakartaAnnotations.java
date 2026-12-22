@@ -24,6 +24,8 @@ public final class JakartaAnnotations {
   public static final String ANNOTATION_ENUMERATED_VALUE = "jakarta.persistence.EnumeratedValue";
   public static final String ANNOTATION_CONVERT = "jakarta.persistence.Convert";
   public static final String ANNOTATION_TRANSIENT = "jakarta.persistence.Transient";
+  public static final String ANNOTATION_ROLES_ALLOWED = "jakarta.annotation.security.RolesAllowed";
+  public static final String ANNOTATION_DENY_ALL = "jakarta.annotation.security.DenyAll";
   public static final String ANNOTATION_CONSTRAINT = "jakarta.validation.Constraint";
   public static final String ANNOTATION_JAVAX_CONSTRAINT = "javax.validation.Constraint";
   public static final String ANNOTATION_VALID = "jakarta.validation.Valid";
