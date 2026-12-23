@@ -60,7 +60,11 @@ final class ProjectFiles {
 
   private static boolean isBlank(Path file) {
     try {
-      return Files.readString(file, StandardCharsets.UTF_8).isBlank();
+      String text = Files.readString(file, StandardCharsets.UTF_8);
+      if (text.startsWith(FileContentCheck.BYTE_ORDER_MARK)) {
+        text = text.substring(1);
+      }
+      return text.isBlank();
     } catch (CharacterCodingException e) {
       // not UTF-8 text, such as the Gradle Wrapper JAR, so the file has content
       return false;

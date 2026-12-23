@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  */
 public final class FileContentCheck implements TaikaiCheck {
 
-  private static final String BYTE_ORDER_MARK = "\uFEFF";
+  static final String BYTE_ORDER_MARK = "\uFEFF";
 
   /**
    * Returns the settings that check the files with the given rules.

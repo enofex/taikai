@@ -73,6 +73,29 @@ class RequiredFilesCheckTest {
   }
 
   @Test
+  void shouldReportByteOrderMarkAndLineBreakAsEmpty() throws IOException {
+    Path readme = Files.writeString(this.directory.resolve("README.md"), "\uFEFF\r\n");
+
+    assertEquals(List.of(readme + " is empty"),
+        this.check.violations(readme()));
+  }
+
+  @Test
+  void shouldReportByteOrderMarkOnlyAsEmpty() throws IOException {
+    Path readme = Files.writeString(this.directory.resolve("README.md"), "\uFEFF");
+
+    assertEquals(List.of(readme + " is empty"),
+        this.check.violations(readme()));
+  }
+
+  @Test
+  void shouldPassWhenFileHasContentAfterByteOrderMark() throws IOException {
+    Files.writeString(this.directory.resolve("README.md"), "\uFEFF# Project");
+
+    assertEquals(List.of(), this.check.violations(readme()));
+  }
+
+  @Test
   void shouldRequireFilesOutsideOfProjectDirectory() throws IOException {
     Path module = Files.createDirectories(this.directory.resolve("module"));
     Files.writeString(this.directory.resolve("README.md"), "# Project");
