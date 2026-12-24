@@ -415,8 +415,10 @@ are recognized.
         .shouldNotBeUsedInControllers()))
 ```
 
-`methodsShouldBePublic` exists because Spring's proxy-based transaction management ignores
-non-public methods outright.
+`methodsShouldBePublic` requires the one visibility that is transactional with every kind of Spring
+proxy. Since Spring 6, class-based proxies, the default in Spring Boot, also cover protected and
+package-private methods, so you can leave this rule out if you use those deliberately. Private
+methods are never transactional.
 
 `methodsShouldBeReadOnly` checks each matching method with the transaction attribute that Spring
 itself derives for it, with spring-tx's `AnnotationTransactionAttributeSource` as for a call

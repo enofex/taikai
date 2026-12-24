@@ -48,9 +48,10 @@ public final class TransactionalConfigurer extends AbstractConfigurer implements
   /**
    * Adds a rule that methods annotated with {@code @Transactional} must be public.
    *
-   * <p>Spring's default proxy-based transaction management only applies to public methods.
-   * A {@code @Transactional} annotation on a non-public method is silently ignored and no
-   * transaction is created at runtime.</p>
+   * <p>Public methods are transactional with every kind of Spring proxy. Since Spring 6,
+   * class-based proxies, the default in Spring Boot, also apply {@code @Transactional} to protected
+   * and package-private methods. Interface-based proxies and earlier Spring versions silently
+   * ignore it there, and it never has an effect on private methods.</p>
    *
    * @return this configurer for fluent chaining
    */
@@ -69,8 +70,9 @@ public final class TransactionalConfigurer extends AbstractConfigurer implements
         .that(are(annotatedWithTransactional(true)))
         .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
         .should().bePublic()
-        .as(("Methods annotated with %s or %s should be public, Spring's proxy-based transaction "
-            + "management ignores non-public methods").formatted(
+        .as(("Methods annotated with %s or %s should be public, Spring ignores the annotation "
+            + "on private methods, and on all non-public methods with interface-based proxies or "
+            + "before Spring 6").formatted(
             ANNOTATION_TRANSACTIONAL, JakartaAnnotations.ANNOTATION_TRANSACTIONAL)),
         configuration));
   }
