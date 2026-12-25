@@ -24,11 +24,19 @@ transitively, so a separate core dependency is unnecessary.
 testImplementation("com.enofex:taikai-kotlin:$taikaiVersion")
 ```
 
-Compile production Kotlin before running architecture tests. The Kotlin library,
-compiler fixtures and metadata reader use Kotlin 2.4.21 and target JVM 17. Metadata
-from unsupported compiler versions produces an explicit failure identifying the
+Compile production Kotlin before running architecture tests. `taikai-kotlin` targets
+JVM 17. Metadata from unsupported compiler versions produces an explicit failure identifying the
 class; it is never silently treated as compliant. Keep your resolved Kotlin runtime
 and metadata reader versions compatible with your application's compiler.
+
+### Supported Kotlin versions
+
+`taikai-kotlin` is built and tested with the Kotlin version that is managed by the Spring Boot
+version Taikai is built against. The Kotlin version is raised only together with Spring Boot, and
+the release notes mention it.
+
+Other Kotlin versions may work, but are not tested. A Kotlin compiler can usually read libraries up
+to one minor version newer than itself.
 
 ## Existing API from Kotlin
 

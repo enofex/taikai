@@ -18,7 +18,8 @@
 
   <properties>
     <java.version>17</java.version>
-    <kotlin.version>2.5.0</kotlin.version>
+    <!-- Same as Spring Boot, raise only together with spring-boot.version -->
+    <kotlin.version>2.4.21</kotlin.version>
 
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
