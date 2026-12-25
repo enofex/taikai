@@ -29,7 +29,7 @@ final class BooleanMethodNaming {
 
   static ArchCondition<JavaMethod> startWithOneOf(Collection<String> prefixes) {
     Pattern pattern = Pattern.compile(
-        "^(%s)([A-Z].*)?$".formatted(String.join("|", prefixes)));
+        "^(%s)([A-Z0-9].*)?$".formatted(String.join("|", prefixes)));
 
     return new ArchCondition<>("start with one of %s".formatted(prefixes)) {
       @Override
