@@ -1068,7 +1068,8 @@ Enum constants must match `^[A-Z][A-Z0-9_]*$`.
 
 Methods returning `boolean` or `Boolean` must start with one of the given prefixes. The default set
 is `is`, `has`, `can`, `should`; passing a collection replaces it. A prefix has to be followed by an
-uppercase letter or nothing at all, so `is` and `isValid` pass but `issue` does not.
+uppercase letter, a digit or nothing at all, so `is`, `isValid` and `is64Bit` pass but `issue` does
+not.
 
 `equals(Object)` and record component accessors are exempt.
 

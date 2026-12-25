@@ -932,6 +932,16 @@ class NamingConfigurerTest {
     }
 
     @Test
+    void shouldNotThrowWhenPrefixIsFollowedByDigit() {
+      Taikai taikai = Taikai.builder()
+          .classes(ClassWithDigitAfterPrefixBooleanMethod.class)
+          .java(java -> java.naming(NamingConfigurer::booleanMethodsShouldStartWith))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
     void shouldNotThrowForEqualsOverride() {
       Taikai taikai = Taikai.builder()
           .classes(ClassWithEqualsOverride.class)
@@ -1057,6 +1067,13 @@ class NamingConfigurerTest {
   static class ClassWithMisleadingPrefixBooleanMethod {
 
     boolean island() {
+      return true;
+    }
+  }
+
+  static class ClassWithDigitAfterPrefixBooleanMethod {
+
+    boolean is64Bit() {
       return true;
     }
   }
