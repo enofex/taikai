@@ -182,7 +182,7 @@ public final class SarifExport implements TaikaiExport {
 
   private static Map<String, Object> rule(Rule rule) {
     String description = rule.description().length() > MAX_DESCRIPTION_LENGTH
-        ? rule.description().substring(0, MAX_DESCRIPTION_LENGTH - 3) + "..."
+        ? shortened(rule.description())
         : rule.description();
 
     return object(
@@ -191,6 +191,16 @@ public final class SarifExport implements TaikaiExport {
         "fullDescription", object("text", description),
         "help", object("text", rule.description()),
         "defaultConfiguration", object("level", rule.level()));
+  }
+
+  private static String shortened(String description) {
+    int end = MAX_DESCRIPTION_LENGTH - 3;
+
+    if (Character.isHighSurrogate(description.charAt(end - 1))) {
+      end--;
+    }
+
+    return description.substring(0, end) + "...";
   }
 
   private static Map<String, Object> result(Result result, List<Rule> rules) {

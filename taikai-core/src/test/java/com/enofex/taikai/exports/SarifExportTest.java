@@ -191,6 +191,17 @@ class SarifExportTest {
   }
 
   @Test
+  void shouldNotSplitSurrogatePairWhenShorteningDescription() throws IOException {
+    String sarif = export(Taikai.builder()
+        .classes(Printer.class)
+        .addRule(TaikaiRule.of(noClasses().should().haveSimpleName("Quiet")
+            .as("x".repeat(1020) + "\uD83D\uDE00" + "x".repeat(10)))),
+        SarifExport.file(sarifFile()));
+
+    assertTrue(sarif.contains("\"text\": \"" + "x".repeat(1020) + "...\""), sarif);
+  }
+
+  @Test
   void shouldFailWithoutConfiguredFile() {
     Taikai taikai = Taikai.builder()
         .classes(Printer.class)
