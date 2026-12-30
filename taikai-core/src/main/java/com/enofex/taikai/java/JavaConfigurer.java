@@ -5,6 +5,7 @@ import static com.enofex.taikai.internal.ArchConditions.haveClassModifiers;
 import static com.enofex.taikai.internal.ArchConditions.haveFieldMatching;
 import static com.enofex.taikai.internal.ArchConditions.haveFieldModifiers;
 import static com.enofex.taikai.internal.ArchConditions.haveMethodModifiers;
+import static com.enofex.taikai.internal.ArchConditions.notAcceptTypesMatching;
 import static com.enofex.taikai.internal.ArchConditions.notBePublicUnlessStatic;
 import static com.enofex.taikai.internal.ArchConditions.notHaveClassModifiers;
 import static com.enofex.taikai.internal.ArchConditions.notHaveFieldModifiers;
@@ -92,6 +93,80 @@ public final class JavaConfigurer extends AbstractConfigurer implements Disablea
    */
   public JavaConfigurer naming(Customizer<NamingConfigurer> customizer) {
     return customizer(customizer, () -> new NamingConfigurer(configurerContext()));
+  }
+
+  /**
+   * Adds a rule that methods matching the given criteria must not accept parameters of matching
+   * types, including generic arguments, bounds and array components. Constructors are not
+   * checked. Use {@link com.enofex.taikai.core.ClassCriteria} or ArchUnit predicates to select the
+   * types.
+   *
+   * @param methods the methods to check, selected with
+   *     {@link com.enofex.taikai.core.MethodCriteria} or an ArchUnit predicate
+   * @param forbiddenTypes the forbidden parameter types
+   * @return this configurer for fluent chaining
+   */
+  public JavaConfigurer methodsShouldNotAccept(
+      DescribedPredicate<? super JavaMethod> methods,
+      DescribedPredicate<? super JavaClass> forbiddenTypes) {
+    return methodsShouldNotAccept(methods, forbiddenTypes, defaultConfiguration());
+  }
+
+  /**
+   * See {@link #methodsShouldNotAccept(DescribedPredicate, DescribedPredicate)}, but with
+   * {@link Configuration} for customization.
+   *
+   * @param methods the methods to check
+   * @param forbiddenTypes the forbidden parameter types
+   * @param configuration the rule configuration
+   * @return this configurer for fluent chaining
+   */
+  public JavaConfigurer methodsShouldNotAccept(
+      DescribedPredicate<? super JavaMethod> methods,
+      DescribedPredicate<? super JavaClass> forbiddenTypes, Configuration configuration) {
+    return addRule(TaikaiRule.of(methods()
+        .that(methods)
+        .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
+        .should(notAcceptTypesMatching(forbiddenTypes))
+        .as("Methods %s should not accept types %s".formatted(
+            methods.getDescription(), forbiddenTypes.getDescription())), configuration));
+  }
+
+  /**
+   * Adds a rule that methods declared in matching classes must not accept parameters of matching
+   * types, including generic arguments, bounds and array components. Constructors are not
+   * checked. Use {@link com.enofex.taikai.core.ClassCriteria} or ArchUnit predicates to select the
+   * types.
+   *
+   * @param classes the classes whose declared methods are checked, selected with
+   *     {@link com.enofex.taikai.core.ClassCriteria} or an ArchUnit predicate
+   * @param forbiddenTypes the forbidden parameter types
+   * @return this configurer for fluent chaining
+   */
+  public JavaConfigurer methodsShouldNotAcceptForClass(
+      DescribedPredicate<? super JavaClass> classes,
+      DescribedPredicate<? super JavaClass> forbiddenTypes) {
+    return methodsShouldNotAcceptForClass(classes, forbiddenTypes, defaultConfiguration());
+  }
+
+  /**
+   * See {@link #methodsShouldNotAcceptForClass(DescribedPredicate, DescribedPredicate)}, but with
+   * {@link Configuration} for customization.
+   *
+   * @param classes the classes whose declared methods are checked
+   * @param forbiddenTypes the forbidden parameter types
+   * @param configuration the rule configuration
+   * @return this configurer for fluent chaining
+   */
+  public JavaConfigurer methodsShouldNotAcceptForClass(
+      DescribedPredicate<? super JavaClass> classes,
+      DescribedPredicate<? super JavaClass> forbiddenTypes, Configuration configuration) {
+    return addRule(TaikaiRule.of(methods()
+        .that().areDeclaredInClassesThat(classes)
+        .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
+        .should(notAcceptTypesMatching(forbiddenTypes))
+        .as("Methods declared in classes %s should not accept types %s".formatted(
+            classes.getDescription(), forbiddenTypes.getDescription())), configuration));
   }
 
   /**

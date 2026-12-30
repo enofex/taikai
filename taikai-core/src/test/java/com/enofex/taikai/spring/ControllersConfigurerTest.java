@@ -92,6 +92,8 @@ class ControllersConfigurerTest {
         () -> assertSame(configurer, configurer.shouldNotBeAnnotatedWithValidated()),
         () -> assertSame(configurer,
             configurer.shouldNotBeAnnotatedWithValidated(configuration)),
+        () -> assertSame(configurer, configurer.methodsShouldNotAccept(all)),
+        () -> assertSame(configurer, configurer.methodsShouldNotAccept(all, configuration)),
         () -> assertSame(configurer, configurer.methodsShouldNotReturn(all)),
         () -> assertSame(configurer, configurer.methodsShouldNotReturn(all, configuration)),
         () -> assertSame(configurer, configurer.methodsShouldReturn(all)),
@@ -732,6 +734,50 @@ class ControllersConfigurerTest {
   }
 
   @Nested
+  class MethodsShouldNotAccept {
+
+    @ParameterizedTest
+    @ValueSource(classes = {AcceptingMvcController.class, AcceptingRestApi.class,
+        AcceptingComposedController.class})
+    void shouldRejectForbiddenControllerParameters(Class<?> controller) {
+      Taikai taikai = Taikai.builder()
+          .classes(controller)
+          .spring(spring -> spring.controllers(controllers -> controllers
+              .methodsShouldNotAccept(ClassCriteria.simpleNameMatching("InternalDTO"))))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains("handle"));
+    }
+
+    @Test
+    void shouldAllowSafeControllersConstructorsAndIgnoreOtherClasses() {
+      Taikai taikai = Taikai.builder()
+          .classes(MvcController.class, ConstructorInjectedController.class,
+              AcceptingNonController.class)
+          .spring(spring -> spring.controllers(controllers -> controllers
+              .methodsShouldNotAccept(ClassCriteria.simpleNameMatching("InternalDTO"))))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldHonorConfigurationExclusions() {
+      Taikai taikai = Taikai.builder()
+          .spring(spring -> spring.controllers(controllers -> controllers
+              .methodsShouldNotAccept(ClassCriteria.simpleNameMatching("InternalDTO"),
+                  Configuration.of(
+                      new ClassFileImporter().importClasses(SafeController.class,
+                          AcceptingMvcController.class),
+                      List.of(AcceptingMvcController.class.getName())))))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+  }
+
+  @Nested
   class MethodsShouldReturn {
 
     @ParameterizedTest
@@ -1202,6 +1248,46 @@ class ControllersConfigurerTest {
   static class NonController {
     InternalDTO result() {
       return null;
+    }
+  }
+
+  @Controller
+  static class AcceptingMvcController {
+    void handle(InternalDTO request) {
+      // This fixture verifies that a forbidden parameter type is reported.
+    }
+  }
+
+  @RestController
+  static class AcceptingRestApi {
+    void handle(String name, List<InternalDTO> requests) {
+      // This fixture verifies that forbidden generic arguments are reported.
+    }
+  }
+
+  @ApiController
+  static class AcceptingComposedController {
+    void handle(InternalDTO[] requests) {
+      // This fixture verifies that forbidden array components are reported.
+    }
+  }
+
+  @RestController
+  static class ConstructorInjectedController {
+    private final InternalDTO dependency;
+
+    ConstructorInjectedController(InternalDTO dependency) {
+      this.dependency = dependency;
+    }
+
+    String result() {
+      return dependency.toString();
+    }
+  }
+
+  static class AcceptingNonController {
+    void handle(InternalDTO request) {
+      // This fixture verifies that classes other than controllers are ignored.
     }
   }
 }

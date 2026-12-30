@@ -9,6 +9,7 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.JavaParameter;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
@@ -43,6 +44,40 @@ public final class ArchConditions {
                 "Method %s has forbidden return type %s in signature %s %s".formatted(
                     method.getFullName(), type.getName(), method.getReturnType().getName(),
                     method.getSourceCodeLocation()))));
+      }
+    };
+  }
+
+  /**
+   * Returns a condition that a method has no matching type in its declared parameter types,
+   * including generic arguments, bounds and array component types. The continuation parameter
+   * that Kotlin adds to suspend functions is ignored, and so are the methods that Kotlin generates
+   * for lambdas and function references.
+   *
+   * @param forbiddenTypes the predicate selecting forbidden parameter types
+   * @return the condition
+   */
+  public static ArchCondition<JavaMethod> notAcceptTypesMatching(
+      DescribedPredicate<? super JavaClass> forbiddenTypes) {
+    requireNonNull(forbiddenTypes);
+    return new ArchCondition<>("not accept types " + forbiddenTypes.getDescription()) {
+      @Override
+      public void check(JavaMethod method, ConditionEvents events) {
+        if (isKotlinLambda(method)) {
+          return;
+        }
+        for (JavaParameter parameter : method.getParameters()) {
+          if (isKotlinContinuation(method, parameter)) {
+            continue;
+          }
+          parameter.getType().getAllInvolvedRawTypes().stream()
+              .filter(forbiddenTypes)
+              .sorted(Comparator.comparing(JavaClass::getName))
+              .forEach(type -> events.add(SimpleConditionEvent.violated(method,
+                  "Method %s has forbidden parameter type %s in parameter %d of type %s %s"
+                      .formatted(method.getFullName(), type.getName(), parameter.getIndex(),
+                          parameter.getType().getName(), method.getSourceCodeLocation()))));
+        }
       }
     };
   }
@@ -327,5 +362,18 @@ public final class ArchConditions {
         .filter(forbiddenModifiers::contains)
         .sorted()
         .toList());
+  }
+
+  // Kotlin compiles lambdas to methods such as caller$lambda$0, and suspend lambdas and function
+  // references to classes that implement FunctionBase. Neither is reliably marked as synthetic.
+  private static boolean isKotlinLambda(JavaMethod method) {
+    return method.getName().contains("$lambda$")
+        || method.getOwner().isAssignableTo("kotlin.jvm.internal.FunctionBase");
+  }
+
+  // Kotlin adds a trailing Continuation<? super ReturnType> parameter to suspend functions
+  private static boolean isKotlinContinuation(JavaMethod method, JavaParameter parameter) {
+    return parameter.getIndex() == method.getParameters().size() - 1
+        && parameter.getRawType().getName().equals("kotlin.coroutines.Continuation");
   }
 }

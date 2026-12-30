@@ -32,6 +32,8 @@ Default import mode: `WITHOUT_TESTS`.
 | [`methodsShouldNotDeclareGenericExceptions`](#methodsShouldNotDeclareGenericExceptions) | no `throws Exception` / `RuntimeException` |
 | [`methodsShouldNotDeclareException`](#methodsShouldNotDeclareException) | matching methods do not declare a type |
 | [`methodsShouldNotDeclareExceptionForClass`](#methodsShouldNotDeclareExceptionForClass) | methods of matching classes do not declare a type |
+| [`methodsShouldNotAccept`](#methodsShouldNotAccept) | matching methods do not accept forbidden types in their parameters |
+| [`methodsShouldNotAcceptForClass`](#methodsShouldNotAcceptForClass) | selected classes do not accept forbidden types in method parameters |
 | [`methodsShouldNotReturn`](#methodsShouldNotReturn) | matching methods do not expose forbidden types in their return signatures |
 | [`methodsShouldNotReturnForClass`](#methodsShouldNotReturnForClass) | selected classes do not expose forbidden types in method return signatures |
 | [`methodsShouldReturn`](#methodsShouldReturn) | each matching method has a matching type in its return signature |
@@ -452,6 +454,42 @@ criteria.
     .methodsShouldNotDeclareExceptionForClass(ClassCriteria.inPackage("..domain.."),
         ClassCriteria.inPackage("java.sql")))
 ```
+
+### `methodsShouldNotAccept` { #methodsShouldNotAccept }
+
+`methodsShouldNotAccept(DescribedPredicate<? super JavaMethod> methods, DescribedPredicate<? super JavaClass> forbiddenTypes)`
+
+Like [`methodsShouldNotAcceptForClass`](#methodsShouldNotAcceptForClass), with the same checks and
+limitations, but the methods are selected with method criteria, for example by name or annotation.
+
+```java
+.java(java -> java
+    .methodsShouldNotAccept(MethodCriteria.nameMatching("find.*"),
+        ClassCriteria.type(Optional.class)))
+```
+
+### `methodsShouldNotAcceptForClass` { #methodsShouldNotAcceptForClass }
+
+`methodsShouldNotAcceptForClass(DescribedPredicate<? super JavaClass> classes, DescribedPredicate<? super JavaClass> forbiddenTypes)`
+
+Keeps types out of a layer's method parameters while allowing them to be used internally, for
+example web types out of services.
+
+```java
+.java(java -> java
+    .methodsShouldNotAcceptForClass(
+        ClassCriteria.inPackage("com.company.service.."),
+        ClassCriteria.inPackage("jakarta.servlet..")))
+```
+
+The rule checks every parameter of all methods declared in selected classes, including private
+methods, with the same signature checks as
+[`methodsShouldNotReturnForClass`](#methodsShouldNotReturnForClass): nested generic arguments,
+wildcard and type-variable bounds, and array components. Constructors are not checked, so
+constructor injection of a forbidden type is allowed. The continuation parameter that Kotlin adds
+to suspend functions is ignored, so their return type is not reported. Kotlin lambdas and function
+references are not checked either, so a forbidden type can be used in them internally. Types hidden
+by an erased signature such as `Object` or a raw `List` cannot be detected.
 
 ### `methodsShouldNotReturn` { #methodsShouldNotReturn }
 

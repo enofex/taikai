@@ -1,6 +1,7 @@
 package com.enofex.taikai.kotlin
 
 import com.enofex.taikai.Taikai
+import com.enofex.taikai.core.ClassCriteria
 import com.enofex.taikai.core.Namespace
 import com.enofex.taikai.core.TaikaiRule
 import com.enofex.taikai.core.TaikaiRule.Configuration
@@ -40,6 +41,37 @@ class JavaConfigurerKotlinTest {
             assertTrue(failure.message!!.contains("runtime"))
             assertPasses(Taikai.builder().classes(SpecificThrows::class.java)
                 .java { it.methodsShouldNotDeclareGenericExceptions() }.build())
+        }
+    }
+
+    @Nested
+    inner class MethodsShouldNotAccept {
+
+        @Test
+        fun `continuation parameters of suspend functions are ignored`() {
+            val failure = assertViolates(Taikai.builder().classes(SuspendingApi::class.java)
+                .java { it.methodsShouldNotAcceptForClass(
+                    ClassCriteria.simpleNameMatching("SuspendingApi"),
+                    ClassCriteria.simpleNameMatching("Payload")) }
+                .build())
+            assertTrue(failure.message!!.contains("save"))
+            assertFalse(failure.message!!.contains("fetch"))
+        }
+
+        @Test
+        fun `lambdas and function references are ignored`() {
+            val imported = ClassFileImporter().importPackagesOf(LambdaApi::class.java)
+                .that(ClassCriteria.nameMatching(".*LambdaApi.*"))
+            assertTrue(imported.size > 1, "suspend lambda and reference classes are imported")
+
+            val failure = assertViolates(Taikai.builder().classes(imported)
+                .java { it.methodsShouldNotAcceptForClass(
+                    ClassCriteria.nameMatching(".*LambdaApi.*"),
+                    ClassCriteria.simpleNameMatching("Payload")) }
+                .build())
+            assertTrue(failure.message!!.contains("LambdaApi.declared"))
+            assertFalse(failure.message!!.contains("\$lambda\$"))
+            assertFalse(failure.message!!.contains("LambdaApi\$"))
         }
     }
 
