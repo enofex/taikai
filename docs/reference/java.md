@@ -487,8 +487,9 @@ methods, with the same signature checks as
 [`methodsShouldNotReturnForClass`](#methodsShouldNotReturnForClass): nested generic arguments,
 wildcard and type-variable bounds, and array components. Constructors are not checked, so
 constructor injection of a forbidden type is allowed. The continuation parameter that Kotlin adds
-to suspend functions is ignored, so their return type is not reported. Types hidden by an erased
-signature such as `Object` or a raw `List` cannot be detected.
+to suspend functions is ignored, so their return type is not reported. Kotlin lambdas and function
+references are not checked either, so a forbidden type can be used in them internally. Types hidden
+by an erased signature such as `Object` or a raw `List` cannot be detected.
 
 ### `methodsShouldNotReturn` { #methodsShouldNotReturn }
 

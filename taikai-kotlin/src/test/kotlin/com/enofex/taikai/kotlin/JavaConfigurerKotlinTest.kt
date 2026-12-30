@@ -57,6 +57,22 @@ class JavaConfigurerKotlinTest {
             assertTrue(failure.message!!.contains("save"))
             assertFalse(failure.message!!.contains("fetch"))
         }
+
+        @Test
+        fun `lambdas and function references are ignored`() {
+            val imported = ClassFileImporter().importPackagesOf(LambdaApi::class.java)
+                .that(ClassCriteria.nameMatching(".*LambdaApi.*"))
+            assertTrue(imported.size > 1, "suspend lambda and reference classes are imported")
+
+            val failure = assertViolates(Taikai.builder().classes(imported)
+                .java { it.methodsShouldNotAcceptForClass(
+                    ClassCriteria.nameMatching(".*LambdaApi.*"),
+                    ClassCriteria.simpleNameMatching("Payload")) }
+                .build())
+            assertTrue(failure.message!!.contains("LambdaApi.declared"))
+            assertFalse(failure.message!!.contains("\$lambda\$"))
+            assertFalse(failure.message!!.contains("LambdaApi\$"))
+        }
     }
 
     @Nested

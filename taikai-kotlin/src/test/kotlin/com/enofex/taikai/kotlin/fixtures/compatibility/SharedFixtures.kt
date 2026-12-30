@@ -20,4 +20,13 @@ class SuspendingApi {
     suspend fun fetch(id: Long): Payload = Payload()
     suspend fun save(payload: Payload) = Unit
 }
+class LambdaApi {
+    val initialized: (Payload) -> String = { it.toString() }
+    fun parameter(): (Payload) -> String = { it.toString() }
+    fun captured(): () -> String { val payload = Payload(); return { payload.toString() } }
+    fun nested(): () -> () -> String { val payload = Payload(); return { { payload.toString() } } }
+    fun suspending(): suspend (Payload) -> String = { it.toString() }
+    fun reference(): (Payload) -> String = Payload::toString
+    fun declared(payload: Payload) = payload.toString()
+}
 object UtilityRegistry { fun value() = "value" }

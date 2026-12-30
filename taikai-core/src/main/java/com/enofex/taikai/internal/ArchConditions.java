@@ -51,7 +51,8 @@ public final class ArchConditions {
   /**
    * Returns a condition that a method has no matching type in its declared parameter types,
    * including generic arguments, bounds and array component types. The continuation parameter
-   * that Kotlin adds to suspend functions is ignored.
+   * that Kotlin adds to suspend functions is ignored, and so are the methods that Kotlin generates
+   * for lambdas and function references.
    *
    * @param forbiddenTypes the predicate selecting forbidden parameter types
    * @return the condition
@@ -62,6 +63,9 @@ public final class ArchConditions {
     return new ArchCondition<>("not accept types " + forbiddenTypes.getDescription()) {
       @Override
       public void check(JavaMethod method, ConditionEvents events) {
+        if (isKotlinLambda(method)) {
+          return;
+        }
         for (JavaParameter parameter : method.getParameters()) {
           if (isKotlinContinuation(method, parameter)) {
             continue;
@@ -358,6 +362,13 @@ public final class ArchConditions {
         .filter(forbiddenModifiers::contains)
         .sorted()
         .toList());
+  }
+
+  // Kotlin compiles lambdas to methods such as caller$lambda$0, and suspend lambdas and function
+  // references to classes that implement FunctionBase. Neither is reliably marked as synthetic.
+  private static boolean isKotlinLambda(JavaMethod method) {
+    return method.getName().contains("$lambda$")
+        || method.getOwner().isAssignableTo("kotlin.jvm.internal.FunctionBase");
   }
 
   // Kotlin adds a trailing Continuation<? super ReturnType> parameter to suspend functions
