@@ -1,6 +1,7 @@
 package com.enofex.taikai.spring;
 
 import static com.enofex.taikai.core.TaikaiRule.Configuration.defaultConfiguration;
+import static com.enofex.taikai.internal.ArchConditions.notAcceptTypesMatching;
 import static com.enofex.taikai.internal.ArchConditions.notReturnTypesMatching;
 import static com.enofex.taikai.internal.ArchConditions.returnTypesMatching;
 import static com.enofex.taikai.internal.SpringAnnotations.ANNOTATION_CONTROLLER;
@@ -56,6 +57,39 @@ public final class ControllersConfigurer extends AbstractConfigurer implements
 
   ControllersConfigurer(ConfigurerContext configurerContext) {
     super(configurerContext);
+  }
+
+  /**
+   * Adds a rule that methods declared in controllers must not accept parameters of matching types,
+   * including generic arguments, bounds and array components. All method visibilities and all
+   * parameters are checked, constructors are not. Controllers are selected by {@code @Controller}
+   * or {@code @RestController}, including composed annotations.
+   *
+   * @param forbiddenTypes the forbidden parameter types, selected with
+   *     {@link com.enofex.taikai.core.ClassCriteria} or an ArchUnit predicate
+   * @return this configurer for fluent chaining
+   */
+  public ControllersConfigurer methodsShouldNotAccept(
+      DescribedPredicate<? super JavaClass> forbiddenTypes) {
+    return methodsShouldNotAccept(forbiddenTypes, defaultConfiguration());
+  }
+
+  /**
+   * See {@link #methodsShouldNotAccept(DescribedPredicate)}, but with {@link Configuration} for
+   * customization.
+   *
+   * @param forbiddenTypes the forbidden parameter types
+   * @param configuration the rule configuration
+   * @return this configurer for fluent chaining
+   */
+  public ControllersConfigurer methodsShouldNotAccept(
+      DescribedPredicate<? super JavaClass> forbiddenTypes, Configuration configuration) {
+    return addRule(TaikaiRule.of(methods()
+        .that().areDeclaredInClassesThat(annotatedWithControllerOrRestController(true))
+        .and().doNotHaveModifier(JavaModifier.SYNTHETIC)
+        .should(notAcceptTypesMatching(forbiddenTypes))
+        .as("Controller methods should not accept types %s".formatted(
+            forbiddenTypes.getDescription())), configuration));
   }
 
   /**

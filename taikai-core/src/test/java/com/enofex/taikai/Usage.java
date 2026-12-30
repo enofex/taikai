@@ -134,6 +134,12 @@ class Usage {
             .methodsShouldHaveModifiersForClass(ClassCriteria.nameMatching("regex"), List.of(JavaModifier.PUBLIC))
             .methodsShouldHaveModifiersForClass(ClassCriteria.nameMatching("regex"), List.of(JavaModifier.PUBLIC), defaultConfiguration())
 
+            .methodsShouldNotAccept(MethodCriteria.nameMatching("find.*"), ClassCriteria.type(Optional.class))
+            .methodsShouldNotAccept(MethodCriteria.nameMatching("find.*"), ClassCriteria.type(Optional.class), defaultConfiguration())
+
+            .methodsShouldNotAcceptForClass(ClassCriteria.nameMatching(".*Service"), ClassCriteria.nameMatching(".*HttpServletRequest"))
+            .methodsShouldNotAcceptForClass(ClassCriteria.nameMatching(".*Service"), ClassCriteria.nameMatching(".*HttpServletRequest"), defaultConfiguration())
+
             .methodsShouldNotBeAnnotatedWith(MethodCriteria.annotatedWith(DisplayName.class), Disabled.class)
             .methodsShouldNotBeAnnotatedWith(MethodCriteria.annotatedWith(DisplayName.class), Disabled.class, defaultConfiguration())
             .methodsShouldNotBeAnnotatedWith(MethodCriteria.annotatedWith(DisplayName.class), "org.junit.jupiter.api.Disabled")
@@ -423,6 +429,9 @@ class Usage {
                 .namesShouldMatch("regex", defaultConfiguration()))
 
             .controllers(controllers -> controllers
+                .methodsShouldNotAccept(ClassCriteria.annotatedWith("jakarta.persistence.Entity"))
+                .methodsShouldNotAccept(ClassCriteria.annotatedWith("jakarta.persistence.Entity"), defaultConfiguration())
+
                 .methodsShouldNotReturn(ClassCriteria.nameMatching(".*Optional"))
                 .methodsShouldNotReturn(ClassCriteria.nameMatching(".*Optional"), defaultConfiguration())
 

@@ -15,4 +15,9 @@ enum class BadEnum { wrong }
 interface Service
 interface IService
 class KotlinUsesShaded(val dependency: Shadow)
+class Payload
+class SuspendingApi {
+    suspend fun fetch(id: Long): Payload = Payload()
+    suspend fun save(payload: Payload) = Unit
+}
 object UtilityRegistry { fun value() = "value" }

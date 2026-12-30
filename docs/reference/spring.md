@@ -216,6 +216,7 @@ Applies to classes annotated `@Controller` or `@RestController`.
 | `shouldBePackagePrivate()` | controllers are package-private |
 | `shouldNotDependOnOtherControllers()` | no controller-to-controller dependencies |
 | `shouldNotDependOnRepositories()` | the service layer is not bypassed |
+| `methodsShouldNotAccept(DescribedPredicate<? super JavaClass> forbiddenTypes)` | parameters do not accept forbidden types |
 | `methodsShouldNotReturn(DescribedPredicate<? super JavaClass> forbiddenTypes)` | return signatures do not expose forbidden types |
 | `methodsShouldReturn(DescribedPredicate<? super JavaClass> requiredTypes)` | each method has a matching type in its return signature |
 | `shouldBeAnnotatedWithValidated()` | controllers needing `@Validated` carry it |
@@ -260,6 +261,20 @@ from internal and collaborator packages:
 
 Composed controller annotations are recognized. The signature checks and limitations are the
 same as the [Java return-type rule](java.md#methodsShouldNotReturnForClass).
+
+Use `methodsShouldNotAccept` to keep persistence entities out of request bodies, where a client
+could set fields it should not:
+
+```java
+.spring(spring -> spring
+    .controllers(controllers -> controllers
+        .methodsShouldNotAccept(ClassCriteria.annotatedWith("jakarta.persistence.Entity"))))
+```
+
+It checks every parameter of all controller methods, with the same signature checks as the
+[Java parameter rule](java.md#methodsShouldNotAcceptForClass). This includes path variables that
+Spring Data converts to an entity, such as `@PathVariable("id") User user`; exclude those
+controllers with a `Configuration` if you use that feature.
 
 Use `methodsShouldReturn` to require a matching return type, including inside wrappers. For example,
 require class names ending in `DTO` and also forbid entities:

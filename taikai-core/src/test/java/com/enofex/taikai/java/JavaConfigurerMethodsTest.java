@@ -71,6 +71,130 @@ class JavaConfigurerMethodsTest {
   }
 
   @Nested
+  class MethodsShouldNotAccept {
+
+    @Test
+    void shouldCheckParameterTypesOfMethodsMatchingCriteria() {
+      Taikai taikai = Taikai.builder()
+          .classes(OptionalParameters.class)
+          .java(java -> java.methodsShouldNotAccept(MethodCriteria.nameMatching("find.*"),
+              ClassCriteria.type(Optional.class)))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains("findBy"));
+      assertFalse(failure.getMessage().contains("load"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("overloads")
+    void shouldReportViolationsWithEveryOverload(Customizer<JavaConfigurer> rule,
+        Class<?> compliant, Class<?> violating) {
+      assertReportsViolations(rule, compliant, violating);
+    }
+
+    static Stream<Arguments> overloads() {
+      return Stream.of(
+          overload("methodsShouldNotAccept(DescribedPredicate, DescribedPredicate)",
+              java -> java.methodsShouldNotAccept(MethodCriteria.nameMatching("result"),
+                  ClassCriteria.annotatedWith(Entity.class)),
+              SafeParameter.class, DirectParameter.class),
+          overload("methodsShouldNotAccept(DescribedPredicate, DescribedPredicate, Configuration)",
+              java -> java.methodsShouldNotAccept(MethodCriteria.nameMatching("result"),
+                  ClassCriteria.annotatedWith(Entity.class), defaultConfiguration()),
+              SafeParameter.class, DirectParameter.class));
+    }
+  }
+
+  @Nested
+  class MethodsShouldNotAcceptForClass {
+
+    @ParameterizedTest
+    @ArgumentsSource(EntityParameters.class)
+    void shouldRejectEntitiesAnywhereInParameterTypes(Class<?> fixture) {
+      Taikai taikai = Taikai.builder()
+          .classes(fixture)
+          .java(java -> java.methodsShouldNotAcceptForClass(IN_THIS_PACKAGE,
+              ClassCriteria.annotatedWith(Entity.class)))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains("result"));
+      assertTrue(failure.getMessage().contains(UserEntity.class.getName()));
+    }
+
+    @Test
+    void shouldReportEachForbiddenParameter() {
+      Taikai taikai = Taikai.builder()
+          .classes(TwoEntityParameters.class)
+          .java(java -> java.methodsShouldNotAcceptForClass(IN_THIS_PACKAGE,
+              ClassCriteria.annotatedWith(Entity.class)))
+          .build();
+
+      AssertionError failure = assertThrows(AssertionError.class, taikai::check);
+      assertTrue(failure.getMessage().contains("in parameter 0"));
+      assertTrue(failure.getMessage().contains("in parameter 2"));
+      assertFalse(failure.getMessage().contains("in parameter 1"));
+    }
+
+    @Test
+    void shouldAllowSafeParametersAndUnselectedClasses() {
+      Taikai taikai = Taikai.builder()
+          .classes(SafeParameter.class, DirectParameter.class)
+          .java(java -> java.methodsShouldNotAcceptForClass(
+              ClassCriteria.simpleNameMatching("SafeParameter"),
+              ClassCriteria.annotatedWith(Entity.class.getName())))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldAllowForbiddenTypesOutsideMethodParameters() {
+      Taikai taikai = Taikai.builder()
+          .classes(DirectReturn.class, ConstructorParameter.class)
+          .java(java -> java.methodsShouldNotAcceptForClass(IN_THIS_PACKAGE,
+              ClassCriteria.annotatedWith(Entity.class)))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @Test
+    void shouldHonorConfigurationExclusions() {
+      Taikai taikai = Taikai.builder()
+          .java(java -> java.methodsShouldNotAcceptForClass(
+              ClassCriteria.simpleNameMatching("DirectParameter|SafeParameter"),
+              ClassCriteria.annotatedWith(Entity.class),
+              Configuration.of(imported(DirectParameter.class, SafeParameter.class),
+                  List.of(DirectParameter.class.getName()))))
+          .build();
+
+      assertDoesNotThrow(taikai::check);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("overloads")
+    void shouldReportViolationsWithEveryOverload(Customizer<JavaConfigurer> rule,
+        Class<?> compliant, Class<?> violating) {
+      assertReportsViolations(rule, compliant, violating);
+    }
+
+    static Stream<Arguments> overloads() {
+      return Stream.of(
+          overload("methodsShouldNotAcceptForClass(DescribedPredicate, DescribedPredicate)",
+              java -> java.methodsShouldNotAcceptForClass(IN_THIS_PACKAGE,
+                  ClassCriteria.annotatedWith(Entity.class)),
+              SafeParameter.class, DirectParameter.class),
+          overload("methodsShouldNotAcceptForClass(DescribedPredicate, DescribedPredicate, "
+                  + "Configuration)",
+              java -> java.methodsShouldNotAcceptForClass(IN_THIS_PACKAGE,
+                  ClassCriteria.annotatedWith(Entity.class), defaultConfiguration()),
+              SafeParameter.class, DirectParameter.class));
+    }
+  }
+
+  @Nested
   class MethodsShouldNotReturn {
 
     @Test
@@ -1092,6 +1216,19 @@ class JavaConfigurerMethodsTest {
     }
   }
 
+  static class EntityParameters implements ArgumentsProvider {
+
+    @Override
+    public Stream<Arguments> provideArguments(ParameterDeclarations parameters,
+        ExtensionContext context) {
+      return Stream.of(DirectParameter.class, ArrayParameter.class, NestedParameter.class,
+              UpperWildcardParameter.class, LowerWildcardParameter.class,
+              TypeVariableParameter.class, GenericArrayParameter.class,
+              RecursiveBoundParameter.class)
+          .map(Arguments::of);
+    }
+  }
+
   @Entity
   static class UserEntity {
   }
@@ -1183,6 +1320,99 @@ class JavaConfigurerMethodsTest {
     String result(UserEntity argument) {
       this.entity = argument;
       return "safe";
+    }
+  }
+
+  static class DirectParameter {
+    // ArchUnit inspects this method's bytecode to verify private parameter types.
+    @SuppressWarnings({"java:S1144", "unused"})
+    private void result(UserEntity entity) {
+      // This fixture verifies that a forbidden parameter type is reported.
+    }
+  }
+
+  static class ArrayParameter {
+    void result(UserEntity[][] entities) {
+      // This fixture verifies that forbidden array components are reported.
+    }
+  }
+
+  static class NestedParameter {
+    void result(ResponseEntity<Map<String, List<UserEntity>>> entities) {
+      // This fixture verifies that forbidden nested generic arguments are reported.
+    }
+  }
+
+  static class UpperWildcardParameter {
+    void result(List<? extends UserEntity> entities) {
+      // This fixture verifies that forbidden upper wildcard bounds are reported.
+    }
+  }
+
+  static class LowerWildcardParameter {
+    void result(List<? super UserEntity> entities) {
+      // This fixture verifies that forbidden lower wildcard bounds are reported.
+    }
+  }
+
+  static class TypeVariableParameter<T extends UserEntity> {
+    void result(T entity) {
+      // This fixture verifies that forbidden type variable bounds are reported.
+    }
+  }
+
+  static class GenericArrayParameter {
+    <T extends UserEntity> void result(T[] entities) {
+      // This fixture verifies that forbidden generic array bounds are reported.
+    }
+  }
+
+  static class RecursiveBoundParameter {
+    <T extends UserEntity & Comparable<T>> void result(T entity) {
+      // This fixture verifies that forbidden recursive bounds are reported.
+    }
+  }
+
+  static class TwoEntityParameters {
+    void result(UserEntity first, String name, List<UserEntity> others) {
+      // This fixture verifies that each forbidden parameter is reported.
+    }
+  }
+
+  static class SafeParameter {
+    void result(List<String> names) {
+      // This fixture verifies that safe parameter types are allowed.
+    }
+
+    int count() {
+      return 0;
+    }
+  }
+
+  static class ConstructorParameter {
+    private final UserEntity entity;
+
+    ConstructorParameter(UserEntity entity) {
+      this.entity = entity;
+    }
+
+    String result() {
+      return entity.toString();
+    }
+  }
+
+  static class OptionalParameters {
+
+    void findBy(Optional<String> name) {
+      // This fixture verifies that matching methods with forbidden parameters are reported.
+    }
+
+    void findAll(List<String> names) {
+      // This fixture verifies that matching methods with safe parameters are allowed.
+    }
+
+    void load(Optional<String> name) {
+      // This fixture verifies that methods not matching the criteria are ignored.
     }
   }
 
